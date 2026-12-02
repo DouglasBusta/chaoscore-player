@@ -165,7 +165,7 @@ a { color: var(--cyan); }
   font: inherit;
 }
 .card:hover, .card.open { transform: translateY(-4px); border-color: var(--cyan); box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 0 22px rgba(85, 213, 255, .25); }
-.card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid #2f4774; }
+.card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; border-bottom: 1px solid #2f4774; }
 .card .meta { padding: 12px 14px 14px; }
 .card h3 { margin: 0; font: 800 1rem Orbitron, sans-serif; letter-spacing: .04em; }
 .card .kind { color: var(--muted); font-size: .82rem; }

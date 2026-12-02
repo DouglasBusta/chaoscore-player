@@ -54,7 +54,7 @@
     document.querySelectorAll("[data-price]").forEach((el) => { const p = byId(el.dataset.price); if (p) el.innerHTML = priceHtml(p); });
     $("#plugin-grid").innerHTML = catalog.filter((p) => p.id !== "total").map((p) => `
       <button class="card" type="button" data-open="${p.id}">
-        <img src="/bustacraft/img/${p.id}.jpg" alt="${p.name}" loading="lazy">
+        <img src="/bustacraft/covers/${p.id}.jpg" alt="${p.name}" loading="lazy">
         <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3><div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
       </button>`).join("");
   }

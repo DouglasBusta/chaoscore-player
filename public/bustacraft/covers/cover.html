@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>BustaCraft cover</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  /* One product cover (FabFilter-style box art): coloured studio light, the plugin floating in perspective with its
+     reflection, chrome product name. Rendered to PNG with headless Chrome: cover.html?p=<id> */
+  html, body { margin: 0; width: 1200px; height: 1200px; overflow: hidden; background: #02060f; }
+  .stage { position: relative; width: 1200px; height: 1200px; overflow: hidden;
+    background: radial-gradient(ellipse 70% 55% at 50% 38%, var(--a) 0%, transparent 62%),
+                radial-gradient(ellipse 60% 40% at 85% 90%, var(--b) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 35% at 10% 95%, var(--c) 0%, transparent 60%), #02060f; }
+  .grid { position: absolute; inset: 52% -20% -10% -20%; background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 80px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 80px);
+    transform: perspective(700px) rotateX(62deg); transform-origin: top; mask-image: linear-gradient(transparent, #000 25%, transparent 90%); }
+  .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .7; }
+  .shot { position: absolute; left: 50%; top: 150px; width: auto; max-width: 900px; max-height: 560px; transform: translateX(-50%) perspective(1600px) rotateX(16deg) rotateY(-14deg) rotateZ(2deg);
+    border-radius: 14px; box-shadow: 0 50px 120px rgba(0,0,0,.75), 0 0 80px var(--a); border: 2px solid rgba(255,255,255,.25); }
+  .reflection { position: absolute; left: 50%; top: 740px; width: auto; max-width: 900px; max-height: 560px; transform: translateX(-50%) perspective(1600px) rotateX(16deg) rotateY(-14deg) rotateZ(2deg) scaleY(-1);
+    opacity: .22; border-radius: 14px; mask-image: linear-gradient(to top, #000, transparent 45%); filter: blur(1px); }
+  .name { position: absolute; left: 50%; bottom: 140px; width: 1000px; max-height: 240px; object-fit: contain; transform: translateX(-50%);
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,.8)) drop-shadow(0 0 30px var(--a)); }
+  .kind { position: absolute; left: 0; right: 0; bottom: 100px; text-align: center; font: 800 30px Inter, sans-serif; letter-spacing: .32em; color: rgba(255,255,255,.82); }
+  .brand { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); font: 700 26px Orbitron, sans-serif; letter-spacing: .3em; color: #10131a; padding: 10px 26px; border-radius: 6px;
+    background: linear-gradient(110deg, #c9f7ff, #ffd1f5 30%, #fff7b8 55%, #c8ffcf 75%, #c9e1ff); box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+  .bundle .shot, .bundle .reflection { max-width: 560px; max-height: 380px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="grid"></div><div class="stars" id="stars"></div><div class="brand">BUSTACRAFT</div></div>
+<script>
+  const covers = {
+    forge: ["FORGE", "WAVETABLE SYNTH · AI", "#3a7bff", "#a03cff", "#00e0ff"],
+    choppalo: ["CHOPPALO", "VOICE-DRIVEN EDITING", "#ff8a1f", "#ff3d6e", "#ffd23d"],
+    voiceless: ["VOICELESS", "AI STEM SEPARATOR", "#2bd4ff", "#3a52ff", "#7bffcb"],
+    box: ["BOX", "BEATBOX TO MIDI", "#ff4fa0", "#7a3cff", "#ffb03d"],
+    granello: ["GRANELLO", "GRANULAR SAMPLER", "#3dff9a", "#00b3ff", "#d6ff3d"],
+    flexon: ["FLEXON", "FX PEDALBOARD", "#ffb02e", "#ff4d3d", "#a5ff28"],
+    verbero: ["VERBERO", "SPACE DESIGN REVERB", "#9b6bff", "#2a6bff", "#ff6bd6"],
+    unecho: ["UNECHO", "DE-REVERB · DE-NOISE", "#4fd8ff", "#2ee6a8", "#3a6bff"],
+    atmosriser: ["ATMOSRISER", "RISER DESIGNER", "#ff6bd6", "#ff9a3d", "#6b5bff"],
+    diskbreak: ["DISKBREAK", "STRETCH · STUTTER", "#a5ff28", "#00d0ff", "#ff5ad0"],
+    freakener: ["FREAKENER", "LO-FI CASSETTE", "#ff5a7a", "#ffcf3d", "#8a5bff"],
+    bustop: ["TAPE BUSTOP", "TAPE STOP", "#ff7a2e", "#3d8bff", "#ffe23d"],
+    tremulo: ["TREMULO", "FAN TREMOLO", "#b07bff", "#4fd0ff", "#ff7ad6"],
+    total: ["TOTAL", "EVERY BUSTACRAFT PLUGIN", "#a5ff28", "#55d5ff", "#ff6bd6"]
+  };
+  const id = new URLSearchParams(location.search).get("p") || "forge";
+  const [name, kind, a, b, c] = covers[id];
+  const stage = document.getElementById("stage");
+  stage.style.setProperty("--a", a + "99"); stage.style.setProperty("--b", b + "88"); stage.style.setProperty("--c", c + "77");
+  const stars = document.getElementById("stars");
+  let seed = id.length * 977; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 160; i++) { const s = document.createElement("i"); s.style.left = rnd() * 1200 + "px"; s.style.top = rnd() * 650 + "px"; s.style.opacity = .2 + rnd() * .7; stars.appendChild(s); }
+  const shots = id === "total" ? ["forge", "voiceless", "verbero", "box"] : [id];
+  if (id === "total") stage.classList.add("bundle");
+  shots.forEach((p, i) => {
+    for (const cls of ["shot", "reflection"]) {
+      const img = document.createElement("img"); img.className = cls; img.src = `../img/${p}.jpg`;
+      if (id === "total") { const dx = [-260, 260, -230, 240][i], dy = [-30, -10, 230, 250][i]; img.style.marginLeft = dx + "px"; img.style.marginTop = dy + "px"; img.style.zIndex = 4 - i; }
+      stage.appendChild(img);
+    }
+  });
+  // Product name: the chrome lettering made in Blender (lettering_word.py), the same letters as the plugins' logo.
+  const n = document.createElement("img"); n.className = "name"; n.src = `../letters/${id}.png`; stage.appendChild(n);
+  const k = document.createElement("div"); k.className = "kind"; k.textContent = kind; stage.appendChild(k);
+  // The reflection starts where each picture ends (pictures have different heights).
+  addEventListener("load", () => {
+    const shots = [...document.querySelectorAll(".shot")], refl = [...document.querySelectorAll(".reflection")];
+    shots.forEach((s, i) => { refl[i].style.top = (s.offsetTop + s.offsetHeight + 6) + "px"; });
+  });
+</script>
+</body>
+</html>
