@@ -65,6 +65,18 @@ export default async function handler(req, res) {
 
   const session = event.data.object;
 
+  // BustaCraft plugins: licences + codes by e-mail (the album shop below is unchanged).
+  if (session.metadata?.kind === "bustacraft") {
+    const { fulfilOrder, priceCart } = await import("./_lib/bustacraft.js");
+    const { products, totalCents } = priceCart(String(session.metadata.products || "").split(","));
+    if (typeof session.amount_total === "number" && session.amount_total !== totalCents) {
+      return res.status(400).json({ ok: false, error: "Importo non corrisponde al catalogo" });
+    }
+    const email = session.customer_details?.email || session.customer_email;
+    await fulfilOrder({ orderRef: `stripe:${session.id}`, email, productIds: products.map((p) => p.id), amountCents: totalCents, provider: "stripe" });
+    return res.status(200).json({ ok: true, bustacraft: true });
+  }
+
   const adminEmail = process.env.ORDER_ADMIN_EMAIL || process.env.SHOP_ADMIN_EMAIL;
   const fromEmail =
     process.env.ORDER_FROM_EMAIL ||

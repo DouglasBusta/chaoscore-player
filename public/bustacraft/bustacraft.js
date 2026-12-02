@@ -1,0 +1,222 @@
+// lookapp.org/bustacraft: catalogue, expanding product panels, cart, Stripe/PayPal checkout, account, free-unlock
+// requests and the owner's approval panel. Prices come from the server (/api/bustacraft?a=catalog).
+(() => {
+  const API = "/api/bustacraft";
+  const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
+  const supa = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+  // What each plugin does (the page of interest of every product).
+  const INFO = {
+    forge: ["Il synth wavetable di BustaCraft, con la chat BustAI che crea i suoni da una frase o da un audio trascinato.", ["Wavetable, warp, unison fino a 16 voci, MPE", "530 preset, phaser, chorus, delay, reverb, flanger", "BustAI: descrivi il suono o trascina un file e lo ricrea da zero", "Portamento e legato come Serum"]],
+    choppalo: ["Fai l'editing con la voce: registri il ritmo con la bocca e Choppalo taglia e riordina il campione a tempo.", ["Riconoscimento dei fonemi con AI", "129 ritmiche pronte, quantize e tape stop", "Rendering diretto da trascinare nella DAW"]],
+    voiceless: ["Separa un brano in voce, batteria, basso e resto, fino a 20 minuti, e divide la batteria pezzo per pezzo.", ["Stem di alta qualità con modelli AI", "Batteria divisa in cassa, rullante, hi-hat, piatti", "Export diretto nella cartella scelta"]],
+    box: ["Fai beatbox e BoX lo trasforma in MIDI e suoni di batteria, uno per strumento.", ["Riconosce i suoni dal timbro della tua voce", "Una traccia per strumento in Ableton", "Groove, swing, quantize e groove di Ableton (.agr)"]],
+    granello: ["Sampler granulare: trascina un campione e trasformalo in pad, texture e melodie.", ["Grani, densità, caos, intonazione", "16 step a tempo e modalità tastiera", "Inviluppo e filtro integrati"]],
+    flexon: ["Una pedaliera di effetti da riordinare trascinando i pedali, con il generatore di catene.", ["Saturazione, ricampionatore, nastro, chorus, tremolo, reverse, delay, riverbero", "Preset con ricerca e preferiti", "EQ finale e LFO"]],
+    verbero: ["Il riverbero di BustaCraft: 72 spazi originali e una curva di decadimento da disegnare.", ["Collezioni per voci, strumenti, batteria", "Decay design per banda ed EQ finale", "Ducking, gate, freeze"]],
+    unecho: ["Togli riverbero e rumore da voci e strumenti registrati in casa.", ["De-reverb e de-noise separati", "36 sorgenti e 167 preset", "Analisi automatica dell'eco e del rumore"]],
+    atmosriser: ["Da un frammento di audio crea riser, reverse reverb e transizioni pronte da trascinare.", ["Registra dalla DAW e genera il riser a tempo", "Effetti di crescita, spazio, apertura", "Export WAV da trascinare nella timeline"]],
+    diskbreak: ["Stretch, stutter e varispeed in tre moduli da riordinare, guidati dall'inviluppo.", ["Stretch con grano e intonazione", "Stutter a tempo con probabilità", "Varispeed con wow, flutter, scratch"]],
+    freakener: ["Il suono di una cassetta consumata e di un walkman che si inceppa.", ["Qualità del nastro, distorsione, rumore", "Wow e desync per banda", "Glitch e parassiti controllabili"]],
+    bustop: ["Il tape stop e la ripartenza del nastro, a tempo con la DAW.", ["Tempo di frenata e di ripartenza", "Curva prima/lineare/dopo", "Total Control sulla velocità"]],
+    tremulo: ["Un tremolo che è un ventilatore davanti a un microfono: movimento, groove e accenti.", ["Forme d'onda, sync e Hz", "Groove, feel e accent a step", "Smooth, vintage e dinamica"]]
+  };
+
+  let catalog = [];
+  const money = (cents) => (cents / 100).toFixed(2).replace(".", ",") + " €";
+  const priceHtml = (p) => `<span class="was">${money(p.was)}</span><span class="now">${money(p.price)}</span><span class="off">-${Math.round(100 - (p.price * 100) / p.was)}%</span>`;
+  const byId = (id) => catalog.find((p) => p.id === id);
+  const $ = (s, root = document) => root.querySelector(s);
+
+  // ---------------------------------------------------------------- cart (kept in this browser only)
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem("bc-cart") || "[]"); } catch { return []; } },
+    set(v) { try { localStorage.setItem("bc-cart", JSON.stringify(v)); } catch { /* private mode: cart lives until reload */ } }
+  };
+  let cart = store.get();
+  function setCart(next) {
+    cart = [...new Set(next)].filter(byId);
+    if (cart.includes("total")) cart = ["total"]; // the bundle already contains every plugin
+    store.set(cart);
+    renderCart();
+  }
+  function renderCart() {
+    $("#cart-count").textContent = cart.length;
+    $("#cart-items").innerHTML = cart.map((id) => `<li><span>${byId(id)?.name}</span><span>${money(byId(id)?.price || 0)} <button type="button" data-remove="${id}" aria-label="Rimuovi">✕</button></span></li>`).join("") || "<li>Il carrello è vuoto</li>";
+    $("#cart-total").textContent = money(cart.reduce((s, id) => s + (byId(id)?.price || 0), 0));
+  }
+  const openCart = () => { $("#cart").classList.remove("hidden"); preparePayPal(); };
+  function message(text, error = false) { const m = $("#cart-message"); m.textContent = text; m.classList.toggle("error", error); }
+
+  // ---------------------------------------------------------------- catalogue and expanding panels
+  function renderCatalog() {
+    document.querySelectorAll("[data-price]").forEach((el) => { const p = byId(el.dataset.price); if (p) el.innerHTML = priceHtml(p); });
+    $("#plugin-grid").innerHTML = catalog.filter((p) => p.id !== "total").map((p) => `
+      <button class="card" type="button" data-open="${p.id}">
+        <img src="/bustacraft/img/${p.id}.jpg" alt="${p.name}" loading="lazy">
+        <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3><div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
+      </button>`).join("");
+  }
+  function closeDetail() { document.querySelector(".detail")?.remove(); document.querySelectorAll(".card.open").forEach((c) => c.classList.remove("open")); }
+  function openDetail(id) {
+    const card = document.querySelector(`[data-open="${id}"]`);
+    const wasOpen = card.classList.contains("open");
+    closeDetail();
+    if (wasOpen) return;
+    card.classList.add("open");
+    const p = byId(id), [text, points] = INFO[id] || ["", []];
+    const panel = document.createElement("div");
+    panel.className = "detail";
+    panel.innerHTML = `
+      <img src="/bustacraft/img/${id}.jpg" alt="${p.name}">
+      <div>
+        <p class="sticker">${p.kind.toUpperCase()}</p>
+        <h3 class="chrome">${p.name.replace("BustaCraft ", "").toUpperCase()}</h3>
+        <p>${text}</p><ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul>
+        <div class="price">${priceHtml(p)}</div>
+        <div class="buy-row"><button class="key lime" type="button" data-add="${id}">Aggiungi al carrello</button><button class="key" type="button" data-buy="${id}">Acquista ora</button></div>
+        <button class="request" type="button" data-request="${id}">Chiedi di sbloccarlo gratis</button>
+      </div>`;
+    // The panel opens below the whole row of the card, taking the full width of the grid.
+    const cards = [...document.querySelectorAll(".card")];
+    let last = card;
+    for (const c of cards) if (c.offsetTop === card.offsetTop) last = c;
+    last.after(panel);
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ---------------------------------------------------------------- payments
+  async function payCard() {
+    const email = $("#cart-email").value.trim();
+    if (!cart.length) return message("Il carrello è vuoto", true);
+    if (!email.includes("@")) return message("Scrivi la tua email: lì arrivano i codici", true);
+    message("Apro il pagamento sicuro...");
+    const r = await fetch(`${API}?a=stripe-checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart, email }) });
+    const d = await r.json().catch(() => ({}));
+    if (!d.ok) return message(d.error || "Pagamento non disponibile", true);
+    location.href = d.url;
+  }
+  let paypalReady = false;
+  async function preparePayPal() {
+    if (paypalReady) return;
+    paypalReady = true;
+    try {
+      const config = await (await fetch("/api/paypal-config")).json();
+      if (!config.clientId) return;
+      await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(config.clientId)}&currency=EUR&intent=capture`; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+      window.paypal.Buttons({
+        style: { layout: "horizontal", color: "silver", tagline: false, height: 42 },
+        createOrder: async () => {
+          const email = $("#cart-email").value.trim();
+          if (!email.includes("@")) { message("Scrivi la tua email: lì arrivano i codici", true); throw new Error("email"); }
+          const d = await (await fetch(`${API}?a=paypal-create`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart, email }) })).json();
+          if (!d.ok) { message(d.error || "PayPal non disponibile", true); throw new Error(d.error); }
+          return d.id;
+        },
+        onApprove: async ({ orderID }) => {
+          message("Confermo il pagamento...");
+          const d = await (await fetch(`${API}?a=paypal-capture`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderID }) })).json();
+          if (!d.ok) return message(d.error || "Pagamento non completato", true);
+          setCart([]);
+          message(`Pagamento riuscito! Codici inviati a ${d.email}: ${d.codes.map((c) => c.code).join("  ")}`);
+        }
+      }).render("#paypal-buttons");
+    } catch { /* PayPal unavailable: the card payment remains */ }
+  }
+
+  // ---------------------------------------------------------------- account, codes, requests, owner panel
+  async function token() { const { data } = await supa.auth.getSession(); return data.session?.access_token || null; }
+  async function api(action, options = {}) {
+    const t = await token();
+    const r = await fetch(`${API}?a=${action}`, { ...options, headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) } });
+    return r.json().catch(() => ({ ok: false, error: "Errore di rete" }));
+  }
+  function showAccount() { $("#account").classList.remove("hidden"); renderAccount(); $("#account").scrollIntoView({ behavior: "smooth" }); }
+  async function renderAccount(note = "") {
+    const body = $("#account-body");
+    const { data } = await supa.auth.getSession();
+    if (!data.session) {
+      body.innerHTML = `
+        <p>Accedi o crea un account con la stessa email con cui compri: Busta Hub usa lo stesso account.</p>
+        <label class="field">Email<input id="acc-email" type="email" autocomplete="email"></label>
+        <label class="field">Password<input id="acc-pass" type="password" autocomplete="current-password"></label>
+        <div class="buy-row"><button class="key lime" id="acc-login" type="button">Accedi</button><button class="key" id="acc-signup" type="button">Crea account</button></div>
+        <p class="message" id="acc-msg">${note}</p>`;
+      const creds = () => ({ email: $("#acc-email").value.trim(), password: $("#acc-pass").value });
+      $("#acc-login").onclick = async () => { const { error } = await supa.auth.signInWithPassword(creds()); error ? accMsg(error.message, true) : renderAccount(); };
+      $("#acc-signup").onclick = async () => { const { error } = await supa.auth.signUp({ ...creds(), options: { emailRedirectTo: location.origin + "/bustacraft/" } }); error ? accMsg(error.message, true) : accMsg("Account creato. Se richiesto, conferma dall'email."); };
+      $("#account-button").textContent = "Accedi";
+      return;
+    }
+    $("#account-button").textContent = "Il mio account";
+    const info = await api("licenses");
+    const options = catalog.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+    body.innerHTML = `
+      <p>Account: <b>${data.session.user.email}</b> <button class="key small" id="acc-logout" type="button">Esci</button></p>
+      <h3>I miei codici</h3>
+      <div class="codes">${(info.codes || []).map((c) => `<div><span>${byId(c.product)?.name || c.product}${c.source === "gift" ? " (regalo)" : ""}</span><code>${c.code}</code></div>`).join("") || "<p>Nessun codice ancora.</p>"}</div>
+      <h3>Chiedi di sbloccare un plugin gratis</h3>
+      <label class="field">Plugin<select id="req-product">${options}</select></label>
+      <label class="field">Messaggio (facoltativo)<textarea id="req-message" rows="2" maxlength="500"></textarea></label>
+      <button class="key" id="req-send" type="button">Invia richiesta</button>
+      <p class="message" id="acc-msg">${note}</p>
+      <div id="owner-panel"></div>`;
+    $("#acc-logout").onclick = async () => { await supa.auth.signOut(); renderAccount(); };
+    $("#req-send").onclick = async () => {
+      const d = await api("request", { method: "POST", body: JSON.stringify({ product: $("#req-product").value, message: $("#req-message").value }) });
+      accMsg(d.ok ? (d.already ? "Richiesta già inviata: attendi la risposta." : "Richiesta inviata! Riceverai il codice per email se viene approvata.") : d.error, !d.ok);
+    };
+    if (pendingRequest) { $("#req-product").value = pendingRequest; pendingRequest = null; }
+    if (info.owner) renderOwner();
+  }
+  function accMsg(text, error = false) { const m = $("#acc-msg"); if (m) { m.textContent = text; m.classList.toggle("error", error); } }
+  async function renderOwner() {
+    const d = await api("admin-requests");
+    if (!d.ok) return;
+    $("#owner-panel").innerHTML = `<h3>Richieste di sblocco (solo tu le vedi)</h3>` + (d.requests.map((r) => `
+      <div class="req"><div class="row"><b>${r.email}</b><span>${byId(r.product)?.name || r.product}</span><span class="sticker">${r.status}</span></div>
+      ${r.message ? `<div>${r.message.replace(/[<>&]/g, "")}</div>` : ""}
+      ${r.status === "pending" ? `<div class="row"><button class="key lime small" data-decide="${r.id}" data-approve="1" type="button">Approva</button><button class="key small" data-decide="${r.id}" data-approve="0" type="button">Rifiuta</button></div>` : r.license_code ? `<code>${r.license_code}</code>` : ""}</div>`).join("") || "<p>Nessuna richiesta.</p>");
+  }
+  let pendingRequest = null;
+
+  // ---------------------------------------------------------------- events
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-open],[data-add],[data-buy],[data-remove],[data-close],[data-request],[data-decide],#cart-button,#account-button,#pay-card");
+    if (!t) return;
+    if (t.dataset.open) openDetail(t.dataset.open);
+    else if (t.dataset.add) { setCart([...cart, t.dataset.add]); openCart(); }
+    else if (t.dataset.buy) { setCart([t.dataset.buy]); openCart(); $("#cart-email").focus(); }
+    else if (t.dataset.remove) setCart(cart.filter((id) => id !== t.dataset.remove));
+    else if (t.dataset.close) $(`#${t.dataset.close}`).classList.add("hidden");
+    else if (t.dataset.request) { pendingRequest = t.dataset.request; showAccount(); }
+    else if (t.dataset.decide) {
+      t.disabled = true;
+      const d = await api("admin-decide", { method: "POST", body: JSON.stringify({ id: t.dataset.decide, approve: t.dataset.approve === "1" }) });
+      accMsg(d.ok ? (d.code ? `Approvata: codice ${d.code} inviato per email.` : "Rifiutata.") : d.error, !d.ok);
+      renderOwner();
+    }
+    else if (t.id === "cart-button") $("#cart").classList.contains("hidden") ? openCart() : $("#cart").classList.add("hidden");
+    else if (t.id === "account-button") showAccount();
+    else if (t.id === "pay-card") payCard();
+  });
+
+  // Busta Hub download links (from the manifest).
+  fetch("/bustacraft/hub-manifest.json").then((r) => r.json()).then((m) => {
+    document.querySelectorAll("[data-hub]").forEach((a) => {
+      const url = m.hub?.[a.dataset.hub];
+      if (url) a.href = url; else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "In arrivo"; a.style.opacity = .55; }
+    });
+  }).catch(() => {});
+
+  fetch(`${API}?a=catalog`).then((r) => r.json()).then((d) => {
+    catalog = d.products || [];
+    renderCatalog(); renderCart();
+    const q = new URLSearchParams(location.search);
+    if (q.get("paid")) { setCart([]); openCart(); message("Pagamento riuscito! Ti abbiamo inviato i codici per email. Attivali in Busta Hub."); }
+    if (q.get("cancelled")) { openCart(); message("Pagamento annullato.", true); }
+  }).catch(() => { $("#plugin-grid").innerHTML = "<p>Catalogo non disponibile, riprova tra poco.</p>"; });
+  supa?.auth.onAuthStateChange(() => { if (!$("#account").classList.contains("hidden")) renderAccount(); });
+  supa?.auth.getSession().then(({ data }) => { if (data.session) $("#account-button").textContent = "Il mio account"; });
+})();

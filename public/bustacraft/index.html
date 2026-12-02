@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BustaCraft — plugin audio · Busta Hub</title>
+  <meta name="description" content="BustaCraft: synth, effetti e strumenti AI per produrre musica. Compra i plugin e attivali con Busta Hub.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/bustacraft/bustacraft.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+  <canvas id="universe" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="/bustacraft/"><span class="chrome">BUSTACRAFT</span></a>
+    <nav>
+      <a href="#plugins">Plugin</a>
+      <a href="#bundle">Total</a>
+      <a href="#hub">Busta Hub</a>
+      <button class="key small" id="account-button" type="button">Accedi</button>
+      <button class="key small cart-key" id="cart-button" type="button">Carrello <b id="cart-count">0</b></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-plate">
+        <div class="screws"><i></i><i></i><i></i><i></i></div>
+        <p class="sticker">AUDIO PLUGINS · MADE BY DOUGLAS BUSTA</p>
+        <h1 class="chrome big">BUSTACRAFT</h1>
+        <p class="lead">Synth, effetti e strumenti con intelligenza artificiale, costruiti come macchine vere che fluttuano nell'universo. VST3, AU e app per Mac, Windows e Linux.</p>
+        <div class="hero-actions">
+          <a class="key lime" href="#plugins">Scopri i plugin</a>
+          <a class="key" href="#hub">Scarica Busta Hub</a>
+        </div>
+        <div class="lcd hero-lcd"><span>13 PLUGIN</span><span>530 PRESET FORGE</span><span>AI INSIDE</span></div>
+      </div>
+    </section>
+
+    <section id="bundle" class="bundle window">
+      <div class="titlebar"><span>Total Bundle.exe</span><span class="winbtns"><i></i><i></i><i></i></span></div>
+      <div class="bundle-body">
+        <img src="/bustacraft/img/forge.jpg" alt="BustaCraft Forge" loading="lazy">
+        <div>
+          <h2 class="chrome">TOTAL BUNDLE</h2>
+          <p>Tutti i 13 plugin BustaCraft, Forge e BustAI compresi, con tutti gli aggiornamenti futuri della versione 1.</p>
+          <div class="price" data-price="total"></div>
+          <div class="buy-row">
+            <button class="key lime" data-add="total" type="button">Aggiungi al carrello</button>
+            <button class="key" data-buy="total" type="button">Acquista ora</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plugins">
+      <h2 class="section-title chrome">I PLUGIN</h2>
+      <div class="grid" id="plugin-grid"></div>
+    </section>
+
+    <section id="hub" class="window hub">
+      <div class="titlebar"><span>Busta Hub — installazione</span><span class="winbtns"><i></i><i></i><i></i></span></div>
+      <div class="hub-body">
+        <div>
+          <h2 class="chrome">BUSTA HUB</h2>
+          <p>L'unica cosa da scaricare. Accedi con il tuo account, premi <b>Attiva codice</b> e Busta Hub installa i plugin che hai comprato, con i modelli AI e gli aggiornamenti. Le licenze sono legate al tuo account e ai tuoi computer (fino a 3).</p>
+          <ol class="steps">
+            <li>Compra un plugin o il Total: ricevi un codice per email.</li>
+            <li>Installa Busta Hub e accedi con la stessa email.</li>
+            <li>Premi <b>Attiva codice</b>: i plugin si installano da soli.</li>
+          </ol>
+        </div>
+        <div class="downloads" id="hub-downloads">
+          <a class="key" data-hub="mac-arm64" href="#">macOS Apple Silicon</a>
+          <a class="key" data-hub="mac-x64" href="#">macOS Intel</a>
+          <a class="key" data-hub="win-x64" href="#">Windows 10/11</a>
+          <a class="key" data-hub="linux-x64" href="#">Linux</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="account" class="window account hidden">
+      <div class="titlebar"><span id="account-title">Il mio account</span><span class="winbtns"><i></i><i></i><i class="close" data-close="account"></i></span></div>
+      <div class="account-body" id="account-body"></div>
+    </section>
+  </main>
+
+  <aside id="cart" class="window cart hidden" aria-label="Carrello">
+    <div class="titlebar"><span>Carrello</span><span class="winbtns"><i></i><i></i><i class="close" data-close="cart"></i></span></div>
+    <div class="cart-body">
+      <ul id="cart-items"></ul>
+      <div class="lcd total-lcd"><span>TOTALE</span><b id="cart-total">0,00 €</b></div>
+      <label class="field">Email per ricevere i codici<input id="cart-email" type="email" autocomplete="email" placeholder="nome@email.com"></label>
+      <button class="key lime wide" id="pay-card" type="button">Paga con carta</button>
+      <div id="paypal-buttons"></div>
+      <p class="fineprint">Dopo il pagamento ricevi un codice per ogni plugin. Lo attivi in Busta Hub.</p>
+      <p class="message" id="cart-message"></p>
+    </div>
+  </aside>
+
+  <footer>
+    <span class="chrome">BUSTACRAFT</span> · <a href="/">LOOK APP</a> · <a href="/terms">Termini</a> · <a href="/privacy">Privacy</a>
+  </footer>
+
+  <script type="module" src="/bustacraft/universe.js"></script>
+  <script src="/bustacraft/bustacraft.js"></script>
+</body>
+</html>
