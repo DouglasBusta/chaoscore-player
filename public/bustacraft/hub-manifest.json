@@ -1,5 +1,10 @@
 {
   "version": "2026.12.02",
-  "hub": {},
+  "hub": {
+    "mac-arm64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.0/BustaHub-macOS.zip",
+    "mac-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.0/BustaHub-macOS.zip",
+    "win-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.0/BustaHub-Windows.zip",
+    "linux-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.0/BustaHub-Linux.tar.gz"
+  },
   "packages": []
 }
