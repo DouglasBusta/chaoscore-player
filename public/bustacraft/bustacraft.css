@@ -150,7 +150,16 @@ a { color: var(--cyan); }
 .screws i:nth-child(3) { bottom: 12px; left: 12px; } .screws i:nth-child(4) { bottom: 12px; right: 12px; }
 .lead { color: var(--muted); font-size: 1.08rem; max-width: 620px; margin: 0 auto 26px; }
 .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
-.hero-lcd { justify-content: center; }
+.hero-heading {
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.5cqi, 20px);
+  margin-bottom: clamp(10px, 1.4cqi, 14px);
+}
+.hero-heading > * { margin: 0; min-width: 0; }
+.hero-heading .beta-badge, .hero-heading .chrome.big { margin: 0; }
+.hero-lcd { justify-content: center; text-align: center; }
+.hero-lcd span { white-space: nowrap; }
 
 /* ---------------------------------------------------------------- prices (Higgsfield-style discount) */
 .price { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
