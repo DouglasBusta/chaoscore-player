@@ -87,7 +87,7 @@
         <h3 class="chrome">${p.name.replace("BustaCraft ", "").toUpperCase()}</h3>
         <p>${text}</p><ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="price">${priceHtml(p)}</div>
-        <div class="buy-row"><button class="key lime" type="button" data-add="${id}">Aggiungi al carrello</button><button class="key" type="button" data-buy="${id}">Acquista ora</button></div>
+        <div class="buy-row"><button class="key lime" type="button" data-add="${id}"><span class="ico-cart" aria-hidden="true"></span>Aggiungi al carrello</button><button class="key" type="button" data-buy="${id}">Acquista ora</button></div>
         <button class="request" type="button" data-request="${id}">Chiedi di sbloccarlo gratis</button>
       </div>`;
     // The panel opens below the whole row of the card, taking the full width of the grid.
