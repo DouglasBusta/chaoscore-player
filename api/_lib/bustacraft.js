@@ -8,9 +8,9 @@ export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_x
 // Prices in euro cents: "was" is shown struck through, "price" is what is paid.
 export const CATALOG = [
   { id: "forge",     name: "BustaCraft Forge",      was: 3999, price: 2999, kind: "Synth" },
-  { id: "choppalo",  name: "BustaCraft Choppalo",   was: 3999, price: 2999, kind: "Voice editor" },
+  { id: "choppalo",  name: "BustaCraft Choppalo",   was: 1999, price: 1499, kind: "Voice editor" },
   { id: "voiceless", name: "BustaCraft Voiceless",  was: 1999, price: 1499, kind: "Stem separator" },
-  { id: "box",       name: "BustaCraft BoX",        was: 1999, price: 1499, kind: "Beatbox to MIDI" },
+  { id: "box",       name: "BustaCraft BoX",        was: 3999, price: 2999, kind: "Beatbox to MIDI" },
   { id: "granello",  name: "BustaCraft Granello",   was: 1999, price: 1499, kind: "Granular sampler" },
   { id: "flexon",    name: "BustaCraft Flexon",     was: 1999, price: 1499, kind: "FX pedalboard" },
   { id: "verbero",   name: "BustaCraft Verbero",    was: 1999, price: 1499, kind: "Reverb" },
