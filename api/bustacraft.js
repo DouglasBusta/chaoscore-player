@@ -20,7 +20,11 @@ import { PACKAGES, PACKAGES_VERSION } from "./_lib/packages.js";
 // Plugin files live in a private GitHub release. Busta Hub gets links to ?a=file signed for 24 hours;
 // that action swaps a valid link for GitHub's own short-lived download URL.
 const PKG_REPO = "DouglasBusta/bustacraft-downloads", PKG_TAG = "packages-" + PACKAGES_VERSION;
-const linkKey = () => crypto.createHash("sha256").update("bc-download|" + (process.env.BC_LICENSE_PRIVATE_KEY || "")).digest();
+const linkKey = () => {
+  const secret = process.env.BC_LICENSE_PRIVATE_KEY || "";
+  if (!secret.includes("PRIVATE KEY")) throw new Error("BC_LICENSE_PRIVATE_KEY mancante su Vercel"); // never sign with an empty key
+  return crypto.createHash("sha256").update("bc-download|" + secret).digest();
+};
 const linkSig = (name, exp) => crypto.createHmac("sha256", linkKey()).update(`${name}|${exp}`).digest("base64url");
 function signedLink(req, name) {
   const exp = Math.floor(Date.now() / 1000) + 24 * 3600;
