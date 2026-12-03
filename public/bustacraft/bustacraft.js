@@ -2,9 +2,7 @@
 // requests and the owner's approval panel. Prices come from the server (/api/bustacraft?a=catalog).
 (() => {
   const API = "/api/bustacraft";
-  const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
-  const supa = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  const supa = window.lookAccount;
 
   // What each plugin does (the page of interest of every product).
   const INFO = {
@@ -149,20 +147,46 @@
     const r = await fetch(`${API}?a=${action}`, { ...options, headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) } });
     return r.json().catch(() => ({ ok: false, error: "Errore di rete" }));
   }
+  function bindLookLogin(form, next, onLogin, message) {
+    const email = form.elements.email;
+    const signup = new URL("/auth", location.origin);
+    signup.searchParams.set("mode", "signup");
+    signup.searchParams.set("next", next);
+    $("a", form).href = signup.href;
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const emailLink = event.submitter?.value === "email-link";
+      if (!email.reportValidity()) return;
+      const submit = event.submitter;
+      if (submit) submit.disabled = true;
+      try {
+        const address = email.value.trim().toLowerCase();
+        if (emailLink) {
+          const { error } = await supa.auth.signInWithOtp({ email: address, options: {
+            shouldCreateUser: false, emailRedirectTo: new URL(next, location.origin).href
+          } });
+          if (error) throw error;
+          message("Controlla la casella email del tuo account LookApp per accedere.");
+        } else {
+          const { error } = await supa.auth.signInWithPassword({ email: address, password: form.elements.password.value });
+          if (error) throw error;
+          await onLogin();
+        }
+      } catch (error) {
+        message(error.code === "invalid_credentials" ? "Email o password non riconosciute. Puoi usare il link di accesso via email per il tuo account LookApp." : error.message || "Accesso non disponibile.");
+      } finally { if (submit) submit.disabled = false; }
+    };
+  }
   function showAccount() { $("#account").classList.remove("hidden"); renderAccount(); $("#account").scrollIntoView({ behavior: "smooth" }); }
   async function renderAccount(note = "") {
     const body = $("#account-body");
     const { data } = await supa.auth.getSession();
     if (!data.session) {
       body.innerHTML = `
-        <p>Accedi o crea un account. Le richieste di sblocco e i plugin approvati saranno associati a questo account anche in Busta Hub.</p>
-        <label class="field">Email<input id="acc-email" type="email" autocomplete="email"></label>
-        <label class="field">Password<input id="acc-pass" type="password" autocomplete="current-password"></label>
-        <div class="buy-row"><button class="key lime" id="acc-login" type="button">Accedi</button><button class="key" id="acc-signup" type="button">Crea account</button></div>
-        <p class="message" id="acc-msg">${note}</p>`;
-      const creds = () => ({ email: $("#acc-email").value.trim(), password: $("#acc-pass").value });
-      $("#acc-login").onclick = async () => { const { error } = await supa.auth.signInWithPassword(creds()); error ? accMsg(error.message, true) : renderAccount(); };
-      $("#acc-signup").onclick = async () => { const { error } = await supa.auth.signUp({ ...creds(), options: { emailRedirectTo: location.origin + "/bustacraft/" + location.search } }); error ? accMsg(error.message, true) : accMsg("Account creato. Se richiesto, conferma dall'email."); };
+        <p class="message" id="acc-msg"></p>`;
+      const form = $("#look-login").content.firstElementChild.cloneNode(true);
+      body.prepend(form);
+      bindLookLogin(form, sharedRequest ? location.pathname + location.search : "/bustacraft/?account=1", () => renderAccount(), accMsg);
       $("#account-button").textContent = "Accedi";
       return;
     }
@@ -194,21 +218,29 @@
 
   function openUnlock(product) {
     const dialog = $("#unlock-template").content.firstElementChild.cloneNode(true);
-    const auth = $("form", dialog), share = $(".unlock-share", dialog);
+    const auth = $("#look-login").content.firstElementChild.cloneNode(true);
+    auth.hidden = true;
+    $(".unlock-share", dialog).before(auth);
+    const share = $(".unlock-share", dialog);
     const status = $("[role=status]", dialog), retry = $(".unlock-retry", dialog);
     const field = $("input", share);
     $(".unlock-product", dialog).textContent = product.name;
+    let revision = 0;
+    dialog.addEventListener("look-session", prepare);
     document.body.append(dialog);
     dialog.addEventListener("close", () => dialog.remove(), { once: true });
     $(".cart-close", dialog).onclick = () => dialog.close();
     dialog.showModal();
 
     async function prepare() {
+      const current = ++revision;
+      share.hidden = true;
+      field.value = "";
       retry.hidden = true;
       status.textContent = "Preparazione del link…";
       try {
         const { data: { session } } = await supa.auth.getSession();
-        if (!dialog.open) return;
+        if (!dialog.open || revision !== current) return;
         auth.hidden = !!session;
         if (!session) { status.textContent = ""; auth.elements.email.focus(); return; }
         const key = session.user.id + "/" + product.id;
@@ -220,7 +252,7 @@
           }).then(response => response.json()).finally(() => creatingLinks.delete(key)));
         }
         const result = await creatingLinks.get(key);
-        if (!dialog.open) return;
+        if (!dialog.open || revision !== current) return;
         if (!result.ok || !result.requestId) throw new Error(result.error || "Richiesta non disponibile.");
         const link = new URL("/bustacraft/", location.origin);
         link.searchParams.set("request", result.requestId);
@@ -229,28 +261,12 @@
         status.textContent = "";
         $("button", share).focus();
       } catch (error) {
+        if (!dialog.open || revision !== current) return;
         status.textContent = supa ? (error.message || "Connessione non disponibile.") : "Servizio di accesso non disponibile.";
         retry.hidden = false;
       }
     }
-    auth.onsubmit = async event => {
-      event.preventDefault();
-      const buttons = [...auth.querySelectorAll("button")];
-      if (buttons[0].disabled) return;
-      buttons.forEach(button => button.disabled = true);
-      try {
-        const creds = { email: auth.elements.email.value.trim(), password: auth.elements.password.value };
-        const registering = event.submitter?.value === "signup";
-        const redirect = new URL("/bustacraft/", location.origin);
-        redirect.searchParams.set("product", product.id);
-        const result = registering ? await supa.auth.signUp({ ...creds, options: { emailRedirectTo: redirect.href } }) : await supa.auth.signInWithPassword(creds);
-        if (result.error) throw result.error;
-        if (!dialog.open) return;
-        if (result.data.session) { $("#account-button").textContent = "Il mio account"; await prepare(); }
-        else status.textContent = "Controlla la tua email e conferma la registrazione per continuare con questo prodotto.";
-      } catch (error) { status.textContent = error.message || "Accesso non disponibile."; }
-      finally { buttons.forEach(button => button.disabled = false); }
-    };
+    bindLookLogin(auth, "/bustacraft/?product=" + encodeURIComponent(product.id), prepare, text => status.textContent = text);
     retry.onclick = prepare;
     $("button", share).onclick = async () => {
       try { await navigator.clipboard.writeText(field.value); status.textContent = "Link copiato."; }
@@ -293,12 +309,22 @@
   fetch(`${API}?a=catalog`).then((r) => r.json()).then((d) => {
     catalog = (d.products || []).filter((p) => !p.free);
     renderCatalog(); renderCart();
-    if (sharedRequest) showAccount();
+    if (sharedRequest || params.has("account")) showAccount();
     else if (byId(params.get("product"))) openUnlock(byId(params.get("product")));
     const q = new URLSearchParams(location.search);
     if (q.get("paid")) { setCart([]); openCart(); message("Pagamento riuscito! Ti abbiamo inviato i codici per email. Attivali in Busta Hub."); }
     if (q.get("cancelled")) { openCart(); message("Pagamento annullato.", true); }
   }).catch(() => { $("#plugin-grid").innerHTML = "<p>Catalogo non disponibile, riprova tra poco.</p>"; });
-  supa?.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT" && !$("#account").classList.contains("hidden")) setTimeout(renderAccount, 0); });
-  supa?.auth.getSession().then(({ data }) => { if (data.session) $("#account-button").textContent = "Il mio account"; });
+  let activeUser;
+  supa?.auth.onAuthStateChange((_event, session) => {
+    const user = session?.user?.id || null;
+    $("#account-button").textContent = user ? "Il mio account" : "Accedi";
+    if (activeUser !== undefined && activeUser !== user) {
+      setTimeout(() => {
+        if (!$("#account").classList.contains("hidden")) renderAccount();
+        $("dialog.unlock[open]")?.dispatchEvent(new Event("look-session"));
+      }, 0);
+    }
+    activeUser = user;
+  });
 })();

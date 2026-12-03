@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/bustacraft/bustacraft.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/look-account.js"></script>
 </head>
 <body>
   <canvas id="universe" aria-hidden="true"></canvas>
@@ -93,17 +94,21 @@
     </section>
   </main>
 
+  <template id="look-login">
+    <form class="unlock-auth">
+      <p>Usa la stessa email e password del tuo account LookApp.</p>
+      <label class="field">Email LookApp<input name="email" type="email" autocomplete="username" required></label>
+      <label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="buy-row"><button class="key lime" type="submit">Accedi</button><button class="key" type="submit" value="email-link" formnovalidate>Accedi via email</button></div>
+      <p class="fineprint">Prima volta su LookApp? <a href="/auth?mode=signup">Crea un account LookApp</a></p>
+    </form>
+  </template>
   <template id="unlock-template">
     <dialog class="window unlock" aria-labelledby="unlock-title">
       <div class="titlebar"><span id="unlock-title">Richiesta di sblocco</span><button type="button" class="cart-close" aria-label="Chiudi"></button></div>
       <div class="unlock-body">
         <p>Stai chiedendo lo sblocco per <strong class="unlock-product"></strong>.</p>
-        <form class="unlock-auth" hidden>
-          <p>Accedi o registrati per associare la richiesta al tuo account.</p>
-          <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
-          <label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label>
-          <div class="buy-row"><button class="key lime" type="submit">Accedi</button><button class="key" type="submit" value="signup">Registrati</button></div>
-        </form>
+
         <div class="unlock-share" hidden>
           <label class="field">Invia direttamente questo link a Douglas<input readonly type="url"></label>
           <button class="key lime" type="button">Copia link</button>

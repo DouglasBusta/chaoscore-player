@@ -2043,19 +2043,10 @@
     }
 
   </script>
+  <script src="/look-account.js"></script>
   <script>
     // BUSTA SUPABASE CONFIG
-    const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
-    const bustaSupabase = window.supabase
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-          auth: {
-            detectSessionInUrl: true,
-            persistSession: true,
-            autoRefreshToken: true
-          }
-        })
-      : null;
+    const bustaSupabase = window.lookAccount;
 
     const files = [
       {
@@ -2361,7 +2352,7 @@
 
       if (!email || !password) return;
 
-      if (password.length < 8) {
+      if (currentAuthMode !== "login" && password.length < 8) {
         authMessage.textContent = "Password must be at least 8 characters.";
         return;
       }
@@ -2489,18 +2480,8 @@
 
   <script id="busta-save-share-supabase-fix">
     window.addEventListener("DOMContentLoaded", () => {
-      const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
-      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
 
-      const client = window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-            auth: {
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: true
-            }
-          })
-        : null;
+      const client = window.lookAccount;
 
       const shareModal = document.getElementById("share-modal");
       const shareForm = document.getElementById("share-form");
@@ -2642,18 +2623,8 @@
 
   <script id="busta-saved-state-final">
     window.addEventListener("DOMContentLoaded", () => {
-      const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
-      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
 
-      const client = window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-            auth: {
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: true
-            }
-          })
-        : null;
+      const client = window.lookAccount;
 
       function findArchiveFile(fileName) {
         try {
@@ -2765,7 +2736,7 @@
 
       if (client) {
         client.auth.onAuthStateChange((_event, session) => {
-          if (session?.user) loadSavedState();
+          if (session?.user) setTimeout(loadSavedState, 0);
         });
       }
 
@@ -3068,17 +3039,8 @@
 
   <script id="busta-upload-system">
     window.addEventListener("DOMContentLoaded", () => {
-      const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
 
-      const client = window.bustaSupabase ||
-        (window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-          auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true
-          }
-        }) : null);
+      const client = window.lookAccount;
 
       const dialog = document.getElementById("busta-upload-dialog");
       const form = document.getElementById("busta-upload-form");
@@ -3437,18 +3399,8 @@ setMessage(
 
   <script id="busta-session-nav-fix">
     window.addEventListener("DOMContentLoaded", async () => {
-      const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";
 
-      const client = window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-            auth: {
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: true
-            }
-          })
-        : null;
+      const client = window.lookAccount;
 
       function getOrCreateAccountButton() {
         let account = document.getElementById("account-link");

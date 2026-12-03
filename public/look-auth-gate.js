@@ -232,6 +232,7 @@
   let sharedClientPromise = null;
 
   async function getSharedClient() {
+    if (window.lookAccount) return window.lookAccount;
     if (!sharedClientPromise) {
       sharedClientPromise = loadSupabase().then((supabaseLib) => {
         if (!supabaseLib?.createClient) {
