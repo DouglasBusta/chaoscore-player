@@ -1,0 +1,27 @@
+.folder-card.bustacraft-catalog-card {
+  --chaos-cover: url("/bustacraft/covers/total.jpg");
+  display: flex;
+  align-items: flex-end;
+  text-decoration: none;
+  color: #fff;
+  background-color: #102124;
+}
+.folder-card.bustacraft-catalog-card::before {
+  opacity: 1;
+  background-position: center 36%;
+}
+.folder-card.bustacraft-catalog-card::after {
+  background: linear-gradient(0deg, #041318 2%, rgba(4,19,24,.92) 28%, rgba(4,19,24,.18) 85%);
+}
+.folder-card.bustacraft-catalog-card h2 {
+  margin: 0 0 .24em;
+  font-size: clamp(1.2rem, 2.4vw, 2rem);
+  line-height: .98;
+}
+.bustacraft-catalog-card span {
+  color: #90e7d4;
+  font-size: .75rem;
+}
+@media (max-width: 420px) {
+  #folder-grid:has(.bustacraft-catalog-card) > [data-chaoscore-card] { grid-column: 1 / -1; }
+}

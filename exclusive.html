@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/busta-files-face.png">
   <title>BUSTA FILES — Declassified Archive</title>
   <style>
     :root {
@@ -1378,6 +1379,7 @@
     /* END USER SUBMISSIONS INSIDE OTHER */
 </style>
   <link rel="stylesheet" href="/busta-mobile-desktopish.css?v=1">
+  <link rel="stylesheet" href="/busta-files-catalog.css">
 
 
 <style id="busta-chaoscore-card-text-safety">
@@ -1447,7 +1449,11 @@
       <input id="search" class="search-input" type="search" placeholder="Search by folder, event, file name, Villa Spada, NUMA, live evidence..." />
     </section>
 
-    <section class="folder-grid" id="folder-grid"></section>
+    <section class="folder-grid" id="folder-grid">
+      <a class="folder-card busta-chaoscore-cover-card bustacraft-catalog-card" href="/bustacraft/#plugins">
+        <div><h2>Plugin<br>BustaCraft</h2><span>Esplora il catalogo ↗</span></div>
+      </a>
+    </section>
     <div id="sections"></div>
 
     <dialog id="auth-modal" class="auth-modal">
@@ -1735,7 +1741,7 @@
       const visibleFiles = files.filter(item => matchesSearch(item, query));
       resultCount.textContent = `${visibleFiles.length} result${visibleFiles.length === 1 ? "" : "s"}`;
 
-      folderGrid.innerHTML = "";
+      folderGrid.querySelectorAll("article.folder-card").forEach(card => card.remove());
       folders.forEach(folder => {
         const count = visibleFiles.filter(folder.matcher).length;
         const card = document.createElement("article");
@@ -2333,7 +2339,8 @@
         return (
           el instanceof HTMLElement &&
           !el.hasAttribute("data-chaoscore-card") &&
-          !el.hasAttribute("data-shop-card")
+          !el.hasAttribute("data-shop-card") &&
+          !el.classList.contains("bustacraft-catalog-card")
         );
       });
 
