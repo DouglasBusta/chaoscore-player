@@ -86,7 +86,7 @@ export const PACKAGES = [
   "kind": "plugin",
   "version": "2026.12.02",
   "size": 69820194,
-  "sha256": "5818db986ba7e8dd829768012efc39727afdc2ca4007191274980d39aca4ade6",
+  "sha256": "fa42cc3fa59b4941ba4ccc2c704f325e1c94f444375fbbe35c224b0d7ba4fb31",
   "formats": [
    "AU",
    "Standalone",
@@ -105,7 +105,7 @@ export const PACKAGES = [
   "kind": "plugin",
   "version": "2026.12.02",
   "size": 77588191,
-  "sha256": "13fcedff865eef3d9549a608a77501d2b94f94929857a846a9f7211ebd2a8703",
+  "sha256": "6fa065f59da34beaa56e3c35ef259ea7b32756f98454259a4d1d4759c388982e",
   "formats": [
    "AU",
    "Standalone",
@@ -124,7 +124,7 @@ export const PACKAGES = [
   "kind": "plugin",
   "version": "2026.12.02",
   "size": 72450190,
-  "sha256": "1ee4af1c9d20c828a8456e97dca03db4001dc9e89a1c3e03673d0082081933dd",
+  "sha256": "318f54d5fb5dd1874d048c5440043eedcce0077dec1415e347766b244e08f981",
   "formats": [
    "AU",
    "Standalone",
@@ -181,7 +181,7 @@ export const PACKAGES = [
   "kind": "plugin",
   "version": "2026.12.02",
   "size": 71907318,
-  "sha256": "e3faa0a5e7830185ecb7fb2b11358969b2134f1d0922d4129ca40e98b2f674ad",
+  "sha256": "62f53628be1c9aada79a2a01aca3667bff861e481213333573265978073e3dce",
   "formats": [
    "AU",
    "Standalone",
@@ -200,7 +200,7 @@ export const PACKAGES = [
   "kind": "plugin",
   "version": "2026.12.02",
   "size": 70888969,
-  "sha256": "80793781c05e084a21e743d84085dc05a8e5a38e0752d47e20738d5ce3b7dddd",
+  "sha256": "43f6358a9a0ba1a52688a27b5f25a5a464c2246ea5455d2abbdafa361985b2e5",
   "formats": [
    "AU",
    "Standalone",
