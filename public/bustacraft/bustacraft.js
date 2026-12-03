@@ -46,7 +46,19 @@
     $("#cart-items").innerHTML = cart.map((id) => `<li><span>${byId(id)?.name}</span><span>${money(byId(id)?.price || 0)} <button type="button" data-remove="${id}" aria-label="Rimuovi">✕</button></span></li>`).join("") || "<li>Il carrello è vuoto</li>";
     $("#cart-total").textContent = money(cart.reduce((s, id) => s + (byId(id)?.price || 0), 0));
   }
-  const openCart = () => { $("#cart").classList.remove("hidden"); preparePayPal(); };
+  function openCart() {
+    const panel = $("#cart");
+    panel.classList.remove("hidden");
+    $("#cart-button").setAttribute("aria-expanded", "true");
+    if (!panel.contains(document.activeElement)) $("#cart-close").focus({ preventScroll: true });
+    preparePayPal();
+  }
+  function closeCart() {
+    $("#cart").classList.add("hidden");
+    const opener = $("#cart-button");
+    opener.setAttribute("aria-expanded", "false");
+    opener.focus({ preventScroll: true });
+  }
   function message(text, error = false) { const m = $("#cart-message"); m.textContent = text; m.classList.toggle("error", error); }
 
   // ---------------------------------------------------------------- catalogue and expanding panels
@@ -189,6 +201,7 @@
     else if (t.dataset.add) { setCart([...cart, t.dataset.add]); openCart(); }
     else if (t.dataset.buy) { setCart([t.dataset.buy]); openCart(); $("#cart-email").focus(); }
     else if (t.dataset.remove) setCart(cart.filter((id) => id !== t.dataset.remove));
+    else if (t.dataset.close === "cart") closeCart();
     else if (t.dataset.close) $(`#${t.dataset.close}`).classList.add("hidden");
     else if (t.dataset.request) { pendingRequest = t.dataset.request; showAccount(); }
     else if (t.dataset.decide) {
@@ -197,7 +210,7 @@
       accMsg(d.ok ? (d.code ? `Approvata: codice ${d.code} inviato per email.` : "Rifiutata.") : d.error, !d.ok);
       renderOwner();
     }
-    else if (t.id === "cart-button") $("#cart").classList.contains("hidden") ? openCart() : $("#cart").classList.add("hidden");
+    else if (t.id === "cart-button") $("#cart").classList.contains("hidden") ? openCart() : closeCart();
     else if (t.id === "account-button") showAccount();
     else if (t.id === "pay-card") payCard();
   });

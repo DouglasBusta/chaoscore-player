@@ -21,7 +21,7 @@
       <a href="#bundle">Total</a>
       <a href="#hub">Busta Hub</a>
       <button class="key small" id="account-button" type="button">Accedi</button>
-      <button class="key small cart-key" id="cart-button" type="button">Carrello <b id="cart-count">0</b></button>
+      <button class="key small cart-key" id="cart-button" type="button" aria-controls="cart" aria-expanded="false">Carrello <b id="cart-count">0</b></button>
     </nav>
   </header>
 
@@ -89,7 +89,10 @@
   </main>
 
   <aside id="cart" class="window cart hidden" aria-label="Carrello">
-    <div class="titlebar"><span>Carrello</span><span class="winbtns"><i></i><i></i><i class="close" data-close="cart"></i></span></div>
+    <div class="titlebar">
+      <span>Carrello</span>
+      <button type="button" class="cart-close" id="cart-close" data-close="cart" aria-label="Chiudi carrello"></button>
+    </div>
     <div class="cart-body">
       <ul id="cart-items"></ul>
       <div class="lcd total-lcd"><span>TOTALE</span><b id="cart-total">0,00 €</b></div>
