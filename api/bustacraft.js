@@ -232,15 +232,17 @@ export default async function handler(req, res) {
       const product = String(req.body?.product || "");
       if (!productById(product)) return send(res, 400, { ok: false, error: "Plugin non valido" });
       const pending = await db(`bc_unlock_requests?user_id=eq.${user.id}&product=eq.${product}&status=eq.pending&select=id`);
-      if (pending.length) return send(res, 200, { ok: true, already: true });
-      await db("bc_unlock_requests", { method: "POST", body: JSON.stringify({ user_id: user.id, email: user.email, product, message: String(req.body?.message || "").slice(0, 500) }) });
-      return send(res, 200, { ok: true });
+      if (pending.length) return send(res, 200, { ok: true, already: true, requestId: pending[0].id });
+      const [created] = await db("bc_unlock_requests?select=id", { method: "POST", body: JSON.stringify({ user_id: user.id, email: user.email, product, message: String(req.body?.message || "").slice(0, 500) }) });
+      return send(res, 200, { ok: true, requestId: created.id });
     }
 
     if (action === "admin-requests") {
       if (!needUser()) return;
       if (!isOwner(user)) return send(res, 403, { ok: false, error: "Solo il proprietario" });
-      const rows = await db("bc_unlock_requests?select=*&order=created_at.desc&limit=200");
+      const id = req.query?.id;
+      if (id && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return send(res, 400, { ok: false, error: "Link non valido" });
+      const rows = await db(id ? `bc_unlock_requests?id=eq.${id}&select=*` : "bc_unlock_requests?select=*&order=created_at.desc&limit=200");
       return send(res, 200, { ok: true, requests: rows });
     }
 
@@ -250,13 +252,21 @@ export default async function handler(req, res) {
       const { id, approve } = req.body || {};
       const [request] = await db(`bc_unlock_requests?id=eq.${encodeURIComponent(id)}&select=*`);
       if (!request || request.status !== "pending") return send(res, 404, { ok: false, error: "Richiesta non trovata" });
-      let code = null;
-      if (approve) {
-        const [licence] = await db("bc_licenses", { method: "POST", body: JSON.stringify({ code: newLicenseCode(), product: request.product, email: request.email, user_id: request.user_id, source: "gift", order_ref: `request:${request.id}` }) });
-        code = licence.code;
-        await mailCodes(request.email, [licence], "Il tuo plugin BustaCraft è stato sbloccato");
+      const pendingPath = `bc_unlock_requests?id=eq.${request.id}&status=eq.pending`;
+      if (!approve) {
+        const rejected = await db(pendingPath + "&license_code=is.null", { method: "PATCH", body: JSON.stringify({ status: "rejected", decided_at: new Date().toISOString() }) });
+        return rejected.length ? send(res, 200, { ok: true }) : send(res, 409, { ok: false, error: "Approvazione già in corso" });
       }
-      await db(`bc_unlock_requests?id=eq.${request.id}`, { method: "PATCH", body: JSON.stringify({ status: approve ? "approved" : "rejected", license_code: code, decided_at: new Date().toISOString() }) });
+      let code = request.license_code;
+      if (!code) {
+        const [reserved] = await db(pendingPath + "&license_code=is.null", { method: "PATCH", body: JSON.stringify({ license_code: newLicenseCode() }) });
+        if (!reserved) return send(res, 409, { ok: false, error: "La richiesta è già in elaborazione" });
+        code = reserved.license_code;
+      }
+      const gift = { code, product: request.product, email: request.email, user_id: request.user_id, source: "gift", order_ref: `request:${request.id}` };
+      await db("bc_licenses?on_conflict=code", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(gift) });
+      await mailCodes(request.email, [gift], "La tua richiesta BustaCraft è stata approvata", `gift-${request.id}`);
+      await db(pendingPath, { method: "PATCH", body: JSON.stringify({ status: "approved", decided_at: new Date().toISOString() }) });
       return send(res, 200, { ok: true, code });
     }
 

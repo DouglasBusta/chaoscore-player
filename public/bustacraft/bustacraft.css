@@ -212,6 +212,7 @@ a { color: var(--cyan); }
 .detail img { width: 100%; border-radius: 8px; border: 1px solid #2a3c5e; }
 .detail h3 { font: 900 1.6rem Orbitron, sans-serif; margin: 0 0 6px; }
 .detail ul { padding-left: 18px; color: var(--muted); }
+.bundle-note .request { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
 .detail .request { margin-top: 14px; font-size: .85rem; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
 
 /* ---------------------------------------------------------------- hub */
