@@ -157,7 +157,9 @@ a { color: var(--cyan); }
   margin-bottom: clamp(10px, 1.4cqi, 14px);
 }
 .hero-heading > * { margin: 0; min-width: 0; }
-.hero-heading .beta-badge, .hero-heading .chrome.big { margin: 0; }
+.hero-heading .beta-badge { margin: 0; }
+/* Orbitron leaves extra space above its visible capitals. */
+.hero-heading .chrome.big { margin: -.12em 0 0; }
 .hero-lcd { justify-content: center; text-align: center; }
 .hero-lcd span { white-space: nowrap; }
 
