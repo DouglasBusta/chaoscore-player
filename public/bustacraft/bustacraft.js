@@ -89,6 +89,7 @@
         <p>${text}</p><ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="price">${priceHtml(p)}</div>
         <div class="buy-row"><button class="key lime" type="button" data-add="${id}"><span class="ico-cart" aria-hidden="true"></span>Aggiungi al carrello</button><button class="key" type="button" data-buy="${id}">Acquista ora</button></div>
+        ${id === "voiceless" ? `<div class="free-try"><a class="key" href="#hub">Prova la versione gratuita</a><p><b>Voiceless Demo è gratis</b> e si installa da Busta Hub: accedi e la trovi già pronta. Separa solo <b>voce e beat</b> ed esporta in <b>MP3 320 kbps</b>. Nella versione completa in più: stem semplici (batteria, melodia, basso, voce), stem complessi scegliendo gli strumenti ed export in WAV 24 bit.</p></div>` : ""}
         <button class="request" type="button" data-request="${id}">Chiedi di sbloccarlo gratis</button>
       </div>`;
     // The panel opens below the whole row of the card, taking the full width of the grid.
@@ -226,7 +227,7 @@
   }).catch(() => {});
 
   fetch(`${API}?a=catalog`).then((r) => r.json()).then((d) => {
-    catalog = d.products || [];
+    catalog = (d.products || []).filter((p) => !p.free);
     renderCatalog(); renderCart();
     const q = new URLSearchParams(location.search);
     if (q.get("paid")) { setCart([]); openCart(); message("Pagamento riuscito! Ti abbiamo inviato i codici per email. Attivali in Busta Hub."); }

@@ -270,3 +270,7 @@ footer { text-align: center; padding: 50px 16px 30px; color: var(--muted); font-
 .detail-close { position: absolute; top: 10px; right: 10px; z-index: 2; }
 
 .detail .en { display: block; margin-top: 6px; font-style: italic; color: var(--muted); font-size: .92em; }
+
+.free-try { margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(165, 255, 40, .45); border-radius: 8px; background: rgba(165, 255, 40, .08); }
+.free-try p { margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
+.free-try p b { color: #edf4ff; }

@@ -20,9 +20,12 @@ export const CATALOG = [
   { id: "freakener", name: "BustaCraft Freakener",  was: 1999, price: 1499, kind: "Lo-fi tape" },
   { id: "bustop",    name: "BustaCraft Tape BuStop",was: 1999, price: 1499, kind: "Tape stop" },
   { id: "tremulo",   name: "BustaCraft Tremulo",    was: 1999, price: 1499, kind: "Tremolo" },
-  { id: "total",     name: "BustaCraft Total Bundle", was: 8999, price: 4999, kind: "Every plugin" }
+  { id: "total",     name: "BustaCraft Total Bundle", was: 8999, price: 4999, kind: "Every plugin" },
+  // free for every account, installed from Busta Hub: vocals + beat only, 320 kbps MP3
+  { id: "voiceless-demo", name: "BustaCraft Voiceless Demo", was: 0, price: 0, kind: "Free demo", free: true }
 ];
-export const PLUGIN_IDS = CATALOG.filter((p) => p.id !== "total").map((p) => p.id);
+export const FREE_IDS = CATALOG.filter((p) => p.free).map((p) => p.id);
+export const PLUGIN_IDS = CATALOG.filter((p) => p.id !== "total" && !p.free).map((p) => p.id);
 export const productById = (id) => CATALOG.find((p) => p.id === id);
 
 // The products a set of licences unlocks ("total" = every plugin).
@@ -30,7 +33,7 @@ export function expandProducts(products) {
   const set = new Set();
   for (const p of products) {
     if (p === "total") PLUGIN_IDS.forEach((id) => set.add(id));
-    else if (PLUGIN_IDS.includes(p)) set.add(p);
+    else if (PLUGIN_IDS.includes(p) || FREE_IDS.includes(p)) set.add(p);
   }
   return [...set].sort();
 }
@@ -41,7 +44,7 @@ export function priceCart(items) {
   const ids = [...new Set(items.map((i) => String(i.id || i)))];
   const products = ids.map((id) => {
     const p = productById(id);
-    if (!p) throw new Error(`Prodotto non valido: ${id}`);
+    if (!p || p.free) throw new Error(`Prodotto non valido: ${id}`);
     return p;
   });
   // The bundle already contains everything: buying it with single plugins only charges the bundle.

@@ -10,7 +10,7 @@
 //   GET  downloads?platform=mac-arm64|mac-x64|win-x64|linux-x64  (login)  what Busta Hub installs, with signed links
 //   GET  file?n=&e=&s=                                    signed link -> 302 to the private GitHub release file
 import {
-  CATALOG, PLUGIN_IDS, productById, priceCart, expandProducts, signLicense, newLicenseCode,
+  CATALOG, PLUGIN_IDS, FREE_IDS, productById, priceCart, expandProducts, signLicense, newLicenseCode,
   db, userFromRequest, isOwner, fulfilOrder, mailCodes
 } from "./_lib/bustacraft.js";
 import Stripe from "stripe";
@@ -213,7 +213,7 @@ export default async function handler(req, res) {
         email: user.email,
         owner: isOwner(user),
         codes: licences.map((l) => ({ product: l.product, code: l.code, source: l.source })),
-        products: expandProducts(isOwner(user) ? ["total"] : licences.map((l) => l.product)),
+        products: expandProducts([...(isOwner(user) ? ["total"] : licences.map((l) => l.product)), ...FREE_IDS]),
         license: machineId ? signLicense({ email: user.email, machineId, products: isOwner(user) ? ["total"] : products }) : null
       });
     }
@@ -263,7 +263,7 @@ export default async function handler(req, res) {
     if (action === "downloads") {
       if (!needUser()) return;
       const platform = String(req.query?.platform || "");
-      const owned = new Set(expandProducts(isOwner(user) ? ["total"] : (await ownedLicences(user)).map((l) => l.product)));
+      const owned = new Set(expandProducts([...(isOwner(user) ? ["total"] : (await ownedLicences(user)).map((l) => l.product)), ...FREE_IDS]));
       const packages = PACKAGES.filter((p) => p.platform === platform && owned.has(p.product)).map(({ assets, ...p }) =>
         assets.length > 1 ? { ...p, parts: assets.map((a) => signedLink(req, a)) } : { ...p, url: signedLink(req, assets[0]) });
       return send(res, 200, { ok: true, version: PACKAGES_VERSION, packages });

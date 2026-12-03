@@ -1303,5 +1303,117 @@ export const PACKAGES = [
    "bustacraft-2026.12.02-forge-model-win.zip.part1",
    "bustacraft-2026.12.02-forge-model-win.zip.part2"
   ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "models",
+  "name": "Voiceless models",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 925335218,
+  "sha256": "01299eea9c40827641e63d5533f0c0df46f605f3059f3421f83866b30d7d951e",
+  "id": "voiceless-mac-arm64-models",
+  "platform": "mac-arm64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-models.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "models",
+  "name": "Voiceless models",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 925335218,
+  "sha256": "01299eea9c40827641e63d5533f0c0df46f605f3059f3421f83866b30d7d951e",
+  "id": "voiceless-mac-x64-models",
+  "platform": "mac-x64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-models.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "models",
+  "name": "Voiceless models",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 925335218,
+  "sha256": "01299eea9c40827641e63d5533f0c0df46f605f3059f3421f83866b30d7d951e",
+  "id": "voiceless-win-x64-models",
+  "platform": "win-x64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-models.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "models",
+  "name": "Voiceless models",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 925335218,
+  "sha256": "01299eea9c40827641e63d5533f0c0df46f605f3059f3421f83866b30d7d951e",
+  "id": "voiceless-linux-x64-models",
+  "platform": "linux-x64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-models.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "runtime-mac-x64",
+  "name": "Voiceless runtime-mac-x64",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 346644781,
+  "sha256": "d7def3009a30f8b784fbee881cdb66f2b17198cd9c04770b7ed02ac854aa0789",
+  "id": "voiceless-mac-x64-runtime-mac-x64",
+  "platform": "mac-x64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-runtime-mac-x64.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "runtime-win-x64",
+  "name": "Voiceless runtime-win-x64",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 256856216,
+  "sha256": "da9a0f81d9b719ccb284e96feadff06f93c7c2549a6f2d9a55101c7c12eae49b",
+  "id": "voiceless-win-x64-runtime-win-x64",
+  "platform": "win-x64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-runtime-win-x64.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "runtime-linux-x64",
+  "name": "Voiceless runtime-linux-x64",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 508022526,
+  "sha256": "f4ddb939c3d4593628ce4976233f3465e61beb3da1e08afd96f6352bd6498480",
+  "id": "voiceless-linux-x64-runtime-linux-x64",
+  "platform": "linux-x64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-runtime-linux-x64.zip"
+  ]
+ },
+ {
+  "product": "voiceless-demo",
+  "component": "runtime-mac-arm64",
+  "name": "Voiceless runtime-mac-arm64",
+  "kind": "data",
+  "version": "2026.12.02",
+  "size": 228220879,
+  "sha256": "b446073b38cc17eb078bf8a448bc3057563b00ca652f258dfb5bdb10ca48276f",
+  "id": "voiceless-mac-arm64-runtime-mac-arm64",
+  "platform": "mac-arm64",
+  "assets": [
+   "bustacraft-2026.12.02-voiceless-runtime-mac-arm64.zip"
+  ]
  }
 ];
