@@ -291,3 +291,13 @@ footer { text-align: center; padding: 50px 16px 30px; color: var(--muted); font-
 .free-try { margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(165, 255, 40, .45); border-radius: 8px; background: rgba(165, 255, 40, .08); }
 .free-try p { margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
 .free-try p b { color: #edf4ff; }
+
+dialog.unlock { width: min(440px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow-y: auto; color: var(--text, #edf4ff); }
+dialog.unlock::backdrop { background: rgb(2 8 18 / .7); }
+.unlock-body, .unlock-auth, .unlock-share { display: grid; gap: 14px; }
+.unlock-body { padding: clamp(16px, 4vw, 24px); }
+.unlock-body p { margin: 0; }
+.unlock-body strong { color: #fff; }
+.unlock-body [hidden], .unlock-body .message:empty { display: none; }
+.unlock-share button, .unlock-retry { justify-self: start; }
+.unlock-body .field input { min-width: 0; width: 100%; }

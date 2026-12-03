@@ -93,6 +93,28 @@
     </section>
   </main>
 
+  <template id="unlock-template">
+    <dialog class="window unlock" aria-labelledby="unlock-title">
+      <div class="titlebar"><span id="unlock-title">Richiesta di sblocco</span><button type="button" class="cart-close" aria-label="Chiudi"></button></div>
+      <div class="unlock-body">
+        <p>Stai chiedendo lo sblocco per <strong class="unlock-product"></strong>.</p>
+        <form class="unlock-auth" hidden>
+          <p>Accedi o registrati per associare la richiesta al tuo account.</p>
+          <label class="field">Email<input name="email" type="email" autocomplete="email" required></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <div class="buy-row"><button class="key lime" type="submit">Accedi</button><button class="key" type="submit" value="signup">Registrati</button></div>
+        </form>
+        <div class="unlock-share" hidden>
+          <label class="field">Invia direttamente questo link a Douglas<input readonly type="url"></label>
+          <button class="key lime" type="button">Copia link</button>
+        </div>
+        <p class="message" role="status"></p>
+        <button class="key small unlock-retry" type="button" hidden>Riprova</button>
+        <p class="fineprint">Se vuoi cambiare prodotto, chiudi questa finestra e clicca sul link di sblocco sotto il plugin o il bundle che ti interessa.</p>
+      </div>
+    </dialog>
+  </template>
+
   <aside id="cart" class="window cart hidden" aria-label="Carrello">
     <div class="titlebar">
       <span>Carrello</span>

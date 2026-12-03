@@ -162,50 +162,19 @@
         <p class="message" id="acc-msg">${note}</p>`;
       const creds = () => ({ email: $("#acc-email").value.trim(), password: $("#acc-pass").value });
       $("#acc-login").onclick = async () => { const { error } = await supa.auth.signInWithPassword(creds()); error ? accMsg(error.message, true) : renderAccount(); };
-      $("#acc-signup").onclick = async () => { const { error } = await supa.auth.signUp({ ...creds(), options: { emailRedirectTo: location.origin + "/bustacraft/" + (pendingRequest ? "?product=" + encodeURIComponent(pendingRequest) : location.search) } }); error ? accMsg(error.message, true) : accMsg("Account creato. Se richiesto, conferma dall'email."); };
+      $("#acc-signup").onclick = async () => { const { error } = await supa.auth.signUp({ ...creds(), options: { emailRedirectTo: location.origin + "/bustacraft/" + location.search } }); error ? accMsg(error.message, true) : accMsg("Account creato. Se richiesto, conferma dall'email."); };
       $("#account-button").textContent = "Accedi";
       return;
     }
     $("#account-button").textContent = "Il mio account";
     const info = await api("licenses");
-    const options = catalog.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
     body.innerHTML = `
       <p>Account: <b>${escapeHtml(data.session.user.email)}</b> <button class="key small" id="acc-logout" type="button">Esci</button></p>
       <h3>I miei codici</h3>
       <div class="codes">${(info.codes || []).map((c) => `<div><span>${byId(c.product)?.name || c.product}${c.source === "gift" ? " (regalo)" : ""}</span><code>${c.code}</code></div>`).join("") || "<p>Nessun codice ancora.</p>"}</div>
-      <h3>Richiedi lo sblocco gratuito</h3>
-      <label class="field">Plugin o bundle<select id="req-product">${options}</select></label>
-      <label class="field">Messaggio (facoltativo)<textarea id="req-message" rows="2" maxlength="500"></textarea></label>
-      <button class="key" id="req-send" type="button">Crea il link per Douglas</button>
       <p class="message" id="acc-msg">${note}</p>
-      <div id="share-request" class="hidden">
-        <label class="field">Invia direttamente questo link a Douglas<input readonly id="share-url" type="url"></label>
-        <button class="key small" type="button" id="copy-request">Copia link</button>
-      </div>
       <div id="owner-panel"></div>`;
     $("#acc-logout").onclick = async () => { await supa.auth.signOut(); renderAccount(); };
-    $("#req-send").onclick = async () => {
-      const send = $("#req-send");
-      send.disabled = true;
-      $("#share-request").classList.add("hidden");
-      try {
-        const d = await api("request", { method: "POST", body: JSON.stringify({ product: $("#req-product").value, message: $("#req-message").value }) });
-        if (!d.ok || !d.requestId) return accMsg(d.error || "Richiesta non disponibile. Riprova.", true);
-        const link = new URL("/bustacraft/", location.origin);
-        link.searchParams.set("request", d.requestId);
-        $("#share-url").value = link.href;
-        $("#share-request").classList.remove("hidden");
-        accMsg(d.already ? "La tua richiesta è già in attesa." : "Richiesta creata.");
-      } catch { accMsg("Connessione non disponibile. Riprova.", true); }
-      finally { send.disabled = false; }
-    };
-    $("#copy-request").onclick = async () => {
-      const field = $("#share-url");
-      try { await navigator.clipboard.writeText(field.value); accMsg("Link copiato."); }
-      catch { field.focus(); field.select(); accMsg("Il link è selezionato. Usa il comando Copia."); }
-    };
-    $("#req-product").onchange = () => { pendingRequest = $("#req-product").value; $("#share-request").classList.add("hidden"); accMsg(""); };
-    if (pendingRequest) $("#req-product").value = pendingRequest;
     if (info.owner) renderOwner();
     else if (sharedRequest) accMsg("Questa richiesta può essere consultata da Douglas.");
   }
@@ -221,7 +190,74 @@
   }
   const params = new URLSearchParams(location.search);
   const sharedRequest = params.get("request");
-  let pendingRequest = params.get("product");
+  const creatingLinks = new Map();
+
+  function openUnlock(product) {
+    const dialog = $("#unlock-template").content.firstElementChild.cloneNode(true);
+    const auth = $("form", dialog), share = $(".unlock-share", dialog);
+    const status = $("[role=status]", dialog), retry = $(".unlock-retry", dialog);
+    const field = $("input", share);
+    $(".unlock-product", dialog).textContent = product.name;
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    $(".cart-close", dialog).onclick = () => dialog.close();
+    dialog.showModal();
+
+    async function prepare() {
+      retry.hidden = true;
+      status.textContent = "Preparazione del link…";
+      try {
+        const { data: { session } } = await supa.auth.getSession();
+        if (!dialog.open) return;
+        auth.hidden = !!session;
+        if (!session) { status.textContent = ""; auth.elements.email.focus(); return; }
+        const key = session.user.id + "/" + product.id;
+        if (!creatingLinks.has(key)) {
+          creatingLinks.set(key, fetch(API + "?a=request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+            body: JSON.stringify({ product: product.id })
+          }).then(response => response.json()).finally(() => creatingLinks.delete(key)));
+        }
+        const result = await creatingLinks.get(key);
+        if (!dialog.open) return;
+        if (!result.ok || !result.requestId) throw new Error(result.error || "Richiesta non disponibile.");
+        const link = new URL("/bustacraft/", location.origin);
+        link.searchParams.set("request", result.requestId);
+        field.value = link.href;
+        share.hidden = false;
+        status.textContent = "";
+        $("button", share).focus();
+      } catch (error) {
+        status.textContent = supa ? (error.message || "Connessione non disponibile.") : "Servizio di accesso non disponibile.";
+        retry.hidden = false;
+      }
+    }
+    auth.onsubmit = async event => {
+      event.preventDefault();
+      const buttons = [...auth.querySelectorAll("button")];
+      if (buttons[0].disabled) return;
+      buttons.forEach(button => button.disabled = true);
+      try {
+        const creds = { email: auth.elements.email.value.trim(), password: auth.elements.password.value };
+        const registering = event.submitter?.value === "signup";
+        const redirect = new URL("/bustacraft/", location.origin);
+        redirect.searchParams.set("product", product.id);
+        const result = registering ? await supa.auth.signUp({ ...creds, options: { emailRedirectTo: redirect.href } }) : await supa.auth.signInWithPassword(creds);
+        if (result.error) throw result.error;
+        if (!dialog.open) return;
+        if (result.data.session) { $("#account-button").textContent = "Il mio account"; await prepare(); }
+        else status.textContent = "Controlla la tua email e conferma la registrazione per continuare con questo prodotto.";
+      } catch (error) { status.textContent = error.message || "Accesso non disponibile."; }
+      finally { buttons.forEach(button => button.disabled = false); }
+    };
+    retry.onclick = prepare;
+    $("button", share).onclick = async () => {
+      try { await navigator.clipboard.writeText(field.value); status.textContent = "Link copiato."; }
+      catch { field.focus(); field.select(); status.textContent = "Link selezionato. Usa il comando Copia."; }
+    };
+    prepare();
+  }
 
   // ---------------------------------------------------------------- events
   document.addEventListener("click", async (e) => {
@@ -234,7 +270,7 @@
     else if (t.hasAttribute("data-close-detail")) closeDetail();
     else if (t.dataset.close === "cart") closeCart();
     else if (t.dataset.close) $(`#${t.dataset.close}`).classList.add("hidden");
-    else if (t.dataset.request) { pendingRequest = t.dataset.request; showAccount(); }
+    else if (t.dataset.request) openUnlock(byId(t.dataset.request) || { id: t.dataset.request, name: "Total Bundle" });
     else if (t.dataset.decide) {
       t.disabled = true;
       const d = await api("admin-decide", { method: "POST", body: JSON.stringify({ id: t.dataset.decide, approve: t.dataset.approve === "1" }) });
@@ -257,7 +293,8 @@
   fetch(`${API}?a=catalog`).then((r) => r.json()).then((d) => {
     catalog = (d.products || []).filter((p) => !p.free);
     renderCatalog(); renderCart();
-    if (sharedRequest || byId(pendingRequest)) showAccount();
+    if (sharedRequest) showAccount();
+    else if (byId(params.get("product"))) openUnlock(byId(params.get("product")));
     const q = new URLSearchParams(location.search);
     if (q.get("paid")) { setCart([]); openCart(); message("Pagamento riuscito! Ti abbiamo inviato i codici per email. Attivali in Busta Hub."); }
     if (q.get("cancelled")) { openCart(); message("Pagamento annullato.", true); }
