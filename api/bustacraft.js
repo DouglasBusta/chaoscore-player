@@ -7,14 +7,45 @@
 //   POST request {product,message}               (login)  asks the owner to unlock a plugin for free
 //   POST deactivate {machineId}                  (login)  frees this computer on the account's licences
 //   GET  admin-requests / POST admin-decide {id,approve}  (owner only)
-//   GET  downloads?platform=mac-arm64|mac-x64|win-x64|linux-x64  (login)  what Busta Hub installs
+//   GET  downloads?platform=mac-arm64|mac-x64|win-x64|linux-x64  (login)  what Busta Hub installs, with signed links
+//   GET  file?n=&e=&s=                                    signed link -> 302 to the private GitHub release file
 import {
   CATALOG, PLUGIN_IDS, productById, priceCart, expandProducts, signLicense, newLicenseCode,
   db, userFromRequest, isOwner, fulfilOrder, mailCodes
 } from "./_lib/bustacraft.js";
 import Stripe from "stripe";
-import fs from "node:fs";
-import path from "node:path";
+import crypto from "node:crypto";
+import { PACKAGES, PACKAGES_VERSION } from "./_lib/packages.js";
+
+// Plugin files live in a private GitHub release. Busta Hub gets links to ?a=file signed for 24 hours;
+// that action swaps a valid link for GitHub's own short-lived download URL.
+const PKG_REPO = "DouglasBusta/bustacraft-downloads", PKG_TAG = "packages-" + PACKAGES_VERSION;
+const linkKey = () => crypto.createHash("sha256").update("bc-download|" + (process.env.BC_LICENSE_PRIVATE_KEY || "")).digest();
+const linkSig = (name, exp) => crypto.createHmac("sha256", linkKey()).update(`${name}|${exp}`).digest("base64url");
+function signedLink(req, name) {
+  const exp = Math.floor(Date.now() / 1000) + 24 * 3600;
+  const site = process.env.PUBLIC_SITE_URL || `https://${req.headers.host}`;
+  return `${site}/api/bustacraft?a=file&n=${encodeURIComponent(name)}&e=${exp}&s=${linkSig(name, exp)}`;
+}
+let assetIds = null;
+async function githubAsset(name) {
+  const token = process.env.BC_GITHUB_TOKEN;
+  if (!token) throw new Error("BC_GITHUB_TOKEN mancante su Vercel");
+  const gh = (url, extra = {}) => fetch(url, { ...extra, headers: { Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(extra.headers || {}) } });
+  if (!assetIds) {
+    const r = await gh(`https://api.github.com/repos/${PKG_REPO}/releases/tags/${PKG_TAG}`);
+    if (!r.ok) throw new Error(`Archivio download non raggiungibile (${r.status})`);
+    const rel = await r.json(); assetIds = {};
+    for (let page = 1; ; page++) {
+      const list = await (await gh(`https://api.github.com/repos/${PKG_REPO}/releases/${rel.id}/assets?per_page=100&page=${page}`)).json();
+      list.forEach((a) => { assetIds[a.name] = a.id; });
+      if (list.length < 100) break;
+    }
+  }
+  if (!assetIds[name]) return null;
+  const r = await gh(`https://api.github.com/repos/${PKG_REPO}/releases/assets/${assetIds[name]}`, { headers: { Accept: "application/octet-stream" }, redirect: "manual" });
+  return r.headers.get("location");
+}
 
 const PAYPAL_API = process.env.PAYPAL_ENV === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
 
@@ -137,6 +168,18 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true });
     }
 
+    if (action === "file") {
+      const name = String(req.query?.n || ""), exp = Number(req.query?.e || 0), sig = String(req.query?.s || "");
+      const good = Buffer.from(linkSig(name, exp));
+      if (!name || exp < Date.now() / 1000 || sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), good)) {
+        return send(res, 403, { ok: false, error: "Link di download scaduto: riapri Busta Hub" });
+      }
+      const location = await githubAsset(name);
+      if (!location) return send(res, 404, { ok: false, error: "File non trovato" });
+      res.setHeader("Cache-Control", "no-store");
+      return res.redirect(302, location);
+    }
+
     // ---------------------------------------------------------------- logged-in actions
     const user = await userFromRequest(req);
     const needUser = () => { if (!user) { send(res, 401, { ok: false, error: "Accedi al tuo account" }); return false; } return true; };
@@ -216,10 +259,10 @@ export default async function handler(req, res) {
     if (action === "downloads") {
       if (!needUser()) return;
       const platform = String(req.query?.platform || "");
-      const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), "public", "bustacraft", "hub-manifest.json"), "utf8"));
       const owned = new Set(expandProducts(isOwner(user) ? ["total"] : (await ownedLicences(user)).map((l) => l.product)));
-      const packages = (manifest.packages || []).filter((p) => p.platform === platform && (!p.product || owned.has(p.product)));
-      return send(res, 200, { ok: true, version: manifest.version, packages });
+      const packages = PACKAGES.filter((p) => p.platform === platform && owned.has(p.product)).map(({ assets, ...p }) =>
+        assets.length > 1 ? { ...p, parts: assets.map((a) => signedLink(req, a)) } : { ...p, url: signedLink(req, assets[0]) });
+      return send(res, 200, { ok: true, version: PACKAGES_VERSION, packages });
     }
 
     return send(res, 404, { ok: false, error: "Azione sconosciuta" });
