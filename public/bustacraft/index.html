@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="it">
 <head>
+  <script>
+    // Older recovery emails may land on the site homepage or the original sign-in destination.
+    if (new URLSearchParams(location.hash.slice(1)).get("type") === "recovery") {
+      location.replace("/reset-password.html" + location.hash);
+    }
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BustaCraft — plugin audio · Busta Hub</title>
@@ -100,6 +106,7 @@
       <label class="field">Email LookApp<input name="email" type="email" autocomplete="username" required></label>
       <label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label>
       <div class="buy-row"><button class="key lime" type="submit">Accedi</button><button class="key" type="submit" value="email-link" formnovalidate>Accedi via email</button></div>
+      <a href="/reset-password.html">Password dimenticata?</a>
       <p class="fineprint">Prima volta su LookApp? <a href="/auth?mode=signup">Crea un account LookApp</a></p>
     </form>
   </template>

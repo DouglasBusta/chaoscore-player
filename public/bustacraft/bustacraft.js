@@ -152,7 +152,7 @@
     const signup = new URL("/auth", location.origin);
     signup.searchParams.set("mode", "signup");
     signup.searchParams.set("next", next);
-    $("a", form).href = signup.href;
+    $(".fineprint a", form).href = signup.href;
     form.onsubmit = async event => {
       event.preventDefault();
       const emailLink = event.submitter?.value === "email-link";

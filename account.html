@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>
+    // Older recovery emails may land on the site homepage or the original sign-in destination.
+    if (new URLSearchParams(location.hash.slice(1)).get("type") === "recovery") {
+      location.replace("/reset-password.html" + location.hash);
+    }
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Account — BUSTA FILES</title>

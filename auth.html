@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>
+    // Older recovery emails may land on the site homepage or the original sign-in destination.
+    if (new URLSearchParams(location.hash.slice(1)).get("type") === "recovery") {
+      location.replace("/reset-password.html" + location.hash);
+    }
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Busta Files Account</title>
@@ -515,30 +521,8 @@
       }
     }
 
-    async function resetPassword() {
-      setMessage("");
-      setDebug("");
-
-      const userEmail = email.value.trim().toLowerCase();
-      const emailWarning = checkEmailTypo(userEmail);
-
-      if (emailWarning) {
-        setMessage(emailWarning);
-        return;
-      }
-
-      setMessage("Sending password reset email...");
-
-      const result = await client.auth.resetPasswordForEmail(userEmail, {
-        redirectTo: window.location.origin + safeNext
-      });
-
-      if (result.error) {
-        setMessage("Reset failed: " + readableError(result.error));
-        return;
-      }
-
-      setMessage("Password reset email sent. Check your inbox.");
+    function resetPassword() {
+      location.assign("/reset-password.html");
     }
 
     signupTab.addEventListener("click", (event) => {

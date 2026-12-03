@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>
+    // Older recovery emails may land on the site homepage or the original sign-in destination.
+    if (new URLSearchParams(location.hash.slice(1)).get("type") === "recovery") {
+      location.replace("/reset-password.html" + location.hash);
+    }
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" sizes="64x64" href="/busta-files-face.png">
@@ -1473,7 +1479,7 @@
           <input id="auth-password-confirm" class="auth-input auth-confirm-only" type="password" autocomplete="new-password" placeholder="Repeat password">
 
           <button id="auth-submit-btn" class="auth-submit" type="button">Enter Archive</button>
-          <button id="auth-forgot-password" class="auth-forgot-password auth-hidden" type="button">Forgot Password?</button>
+          <a id="auth-forgot-password" class="auth-forgot-password" href="/reset-password.html">Forgot Password?</a>
         </form>
 
         <p id="auth-message" class="auth-message"></p>
