@@ -163,7 +163,12 @@ a { color: var(--cyan); }
 
 /* ---------------------------------------------------------------- prices (Higgsfield-style discount) */
 .price { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
-.price .was { color: #8a96ad; text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; font: 600 1.05rem Inter, sans-serif; }
+.price .was { position: relative; color: #a6b2c7; font: 600 1.05rem Inter, sans-serif; white-space: nowrap; }
+.price .was::after {
+  content: ""; position: absolute; inset: 50% -.12em auto;
+  border-top: 1px solid var(--red); transform: rotate(-15deg);
+  pointer-events: none;
+}
 .price .now { font: 900 1.9rem Orbitron, sans-serif; color: var(--lime); text-shadow: 0 0 14px rgba(165, 255, 40, .45); }
 .price .off { font: 800 .8rem Inter, sans-serif; color: #fff; background: var(--red); border-radius: 999px; padding: 3px 10px; box-shadow: 0 0 12px rgba(255, 77, 94, .5); }
 
