@@ -117,11 +117,23 @@ a { color: var(--cyan); }
   border-bottom: 1px solid #0d2f7a;
 }
 .winbtns { display: flex; gap: 4px; }
-.winbtns i {
-  width: 20px; height: 20px; border-radius: 4px; display: block;
+.winbtns i, .winbtns .close {
+  position: relative; width: 22px; height: 22px; padding: 0; border-radius: 4px; display: block; color: #fff;
   background: linear-gradient(180deg, #6fa1f7, #2a62d8); border: 1px solid #fff9;
+  box-shadow: inset 0 1px 0 #fff7, 0 1px 2px #071f50;
 }
-.winbtns i.close { background: linear-gradient(180deg, #f39a7a, #d6402a); cursor: pointer; }
+/* XP glyphs drawn in CSS: minimise, maximise, close */
+.winbtns i:nth-child(1)::before { content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 3px; background: currentColor; }
+.winbtns i:nth-child(2)::before { content: ""; position: absolute; inset: 5px; border: 2px solid currentColor; border-top-width: 3px; }
+.winbtns i:nth-child(3), .winbtns .close { background: linear-gradient(180deg, #ea8261, #c82b1d 55%, #a91a17); }
+.winbtns i:nth-child(3)::before, .winbtns i:nth-child(3)::after, .winbtns .close::before, .winbtns .close::after {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 13px; height: 2.5px; border-radius: 1px; background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.winbtns i:nth-child(3)::after, .winbtns .close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.winbtns .close { cursor: pointer; }
+.winbtns .close:hover { background: linear-gradient(180deg, #f3a286, #e34128 55%, #c5241d); }
+.winbtns .close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- hero */
 .hero { min-height: calc(100vh - 60px); display: grid; place-items: center; padding: 40px 16px; }
@@ -171,6 +183,7 @@ a { color: var(--cyan); }
 .card .kind { color: var(--muted); font-size: .82rem; }
 .card .price { margin: 8px 0 0; } .card .price .now { font-size: 1.3rem; }
 .detail {
+  position: relative;
   grid-column: 1 / -1;
   display: grid; grid-template-columns: 1.3fr 1fr; gap: 26px;
   padding: 26px; border-radius: 12px;
@@ -194,7 +207,7 @@ a { color: var(--cyan); }
 /* ---------------------------------------------------------------- cart and account */
 .cart { position: fixed; top: 70px; right: 16px; width: min(400px, calc(100vw - 32px)); margin: 0; z-index: 20; max-height: calc(100vh - 90px); overflow: auto; }
 .cart .titlebar { position: sticky; top: 0; z-index: 1; }
-.cart-close {
+.cart-close, .detail-close {
   position: relative;
   width: 32px; height: 32px; padding: 0; flex: none;
   border: 1px solid #fff9; border-radius: 5px;
@@ -202,14 +215,14 @@ a { color: var(--cyan); }
   box-shadow: inset 0 1px 0 #fff7, 0 1px 2px #071f50;
   color: #fff; cursor: pointer;
 }
-.cart-close::before, .cart-close::after {
+.cart-close::before, .cart-close::after, .detail-close::before, .detail-close::after {
   content: ""; position: absolute; top: 50%; left: 50%;
   width: 15px; height: 2px; border-radius: 1px; background: currentColor;
   transform: translate(-50%, -50%) rotate(45deg);
 }
-.cart-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
-.cart-close:hover { background: linear-gradient(180deg, #f3a286, #e34128 55%, #c5241d); }
-.cart-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cart-close::after, .detail-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.cart-close:hover, .detail-close:hover { background: linear-gradient(180deg, #f3a286, #e34128 55%, #c5241d); }
+.cart-close:focus-visible, .detail-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cart-body, .account-body { padding: 18px; display: grid; gap: 14px; }
 #cart-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 #cart-items li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #2a3c5e; border-radius: 6px; background: #08152b; }
@@ -253,3 +266,5 @@ footer { text-align: center; padding: 50px 16px 30px; color: var(--muted); font-
 .beta-badge b, .beta-note b:first-child { font-family: Orbitron, sans-serif; letter-spacing: .08em; }
 .beta-badge b { flex: none; padding: 3px 8px; border-radius: 5px; background: var(--lime); color: #06152e; font-size: .72rem; }
 .beta-note { margin-top: 16px; padding: 10px 14px; border-left: 4px solid var(--lime); background: rgba(165, 255, 40, .1); border-radius: 0 6px 6px 0; font-size: .9rem; }
+
+.detail-close { position: absolute; top: 10px; right: 10px; z-index: 2; }

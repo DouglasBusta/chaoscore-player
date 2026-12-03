@@ -81,6 +81,7 @@
     const panel = document.createElement("div");
     panel.className = "detail";
     panel.innerHTML = `
+      <button type="button" class="detail-close" data-close-detail aria-label="Chiudi"></button>
       <img src="/bustacraft/img/${id}.jpg" alt="${p.name}">
       <div>
         <p class="sticker">${p.kind.toUpperCase()}</p>
@@ -195,12 +196,13 @@
 
   // ---------------------------------------------------------------- events
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-open],[data-add],[data-buy],[data-remove],[data-close],[data-request],[data-decide],#cart-button,#account-button,#pay-card");
+    const t = e.target.closest("[data-close-detail],[data-open],[data-add],[data-buy],[data-remove],[data-close],[data-request],[data-decide],#cart-button,#account-button,#pay-card");
     if (!t) return;
     if (t.dataset.open) openDetail(t.dataset.open);
     else if (t.dataset.add) { setCart([...cart, t.dataset.add]); openCart(); }
     else if (t.dataset.buy) { setCart([t.dataset.buy]); openCart(); $("#cart-email").focus(); }
     else if (t.dataset.remove) setCart(cart.filter((id) => id !== t.dataset.remove));
+    else if (t.hasAttribute("data-close-detail")) closeDetail();
     else if (t.dataset.close === "cart") closeCart();
     else if (t.dataset.close) $(`#${t.dataset.close}`).classList.add("hidden");
     else if (t.dataset.request) { pendingRequest = t.dataset.request; showAccount(); }
