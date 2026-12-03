@@ -119,7 +119,7 @@
           const d = await (await fetch(`${API}?a=paypal-capture`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderID }) })).json();
           if (!d.ok) return message(d.error || "Pagamento non completato", true);
           setCart([]);
-          message(`Pagamento riuscito! Codici inviati a ${d.email}: ${d.codes.map((c) => c.code).join("  ")}`);
+          message("Pagamento riuscito! Ti abbiamo inviato i codici per email. Attivali in Busta Hub.");
         }
       }).render("#paypal-buttons");
     } catch { /* PayPal unavailable: the card payment remains */ }

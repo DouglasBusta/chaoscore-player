@@ -54,4 +54,6 @@ alter table public.bc_licenses enable row level security;
 alter table public.bc_activations enable row level security;
 alter table public.bc_unlock_requests enable row level security;
 alter table public.bc_orders enable row level security;
--- No policies on purpose: anon and logged-in browsers cannot read or write; the Vercel API uses the service role.
+-- Database grants mirror RLS: browser roles have no direct access; the API uses service_role.
+revoke all on table public.bc_licenses, public.bc_activations, public.bc_unlock_requests, public.bc_orders
+  from public, anon, authenticated;

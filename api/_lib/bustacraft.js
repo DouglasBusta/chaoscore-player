@@ -109,19 +109,37 @@ export function isOwner(user) {
   return !!user?.email && owners.includes(user.email.toLowerCase());
 }
 
-// Creates one licence per bought product (once per order) and e-mails the codes.
+// The database records the order and all licences together. Retries reuse their original codes.
 export async function fulfilOrder({ orderRef, email, productIds, amountCents, provider }) {
-  const existing = await db(`bc_orders?order_ref=eq.${encodeURIComponent(orderRef)}&select=order_ref`);
-  if (existing.length) return { already: true };
-  await db("bc_orders", { method: "POST", body: JSON.stringify({ order_ref: orderRef, email, products: productIds, amount_cents: amountCents, provider }) });
-  const rows = productIds.map((product) => ({ code: newLicenseCode(), product, email: email.toLowerCase(), source: "purchase", order_ref: orderRef }));
-  const licences = await db("bc_licenses", { method: "POST", body: JSON.stringify(rows) });
-  await mailCodes(email, licences, "Grazie per l'acquisto");
+  const recipient = String(email || "").trim().toLowerCase();
+  if (!recipient || !recipient.includes("@")) throw new Error("Email acquirente mancante");
+  const rows = await db("rpc/bc_fulfil_order", {
+    method: "POST",
+    body: JSON.stringify({
+      p_order_ref: orderRef,
+      p_email: recipient,
+      p_products: productIds,
+      p_amount_cents: amountCents,
+      p_provider: provider,
+      p_codes: productIds.map(() => newLicenseCode())
+    })
+  });
+  if (!rows.length) throw new Error("Nessuna licenza generata");
+  const licences = rows.map(({ product, code }) => ({ product, code }));
+  if (rows[0].email_sent_at) return { already: true, licences };
+
+  const key = `bustacraft-order/${crypto.createHash("sha256").update(orderRef).digest("hex")}`;
+  await mailCodes(recipient, licences, "Grazie per l'acquisto", key);
+  await db(`bc_orders?order_ref=eq.${encodeURIComponent(orderRef)}&email_sent_at=is.null`, {
+    method: "PATCH",
+    body: JSON.stringify({ email_sent_at: new Date().toISOString() })
+  });
   return { licences };
 }
 
-export async function mailCodes(email, licences, title) {
+export async function mailCodes(email, licences, title, idempotencyKey) {
   const key = process.env.RESEND_API_KEY;
+  if (!key && idempotencyKey) throw new Error("RESEND_API_KEY mancante");
   if (!key) return;
   const from = process.env.ORDER_FROM_EMAIL || "BustaCraft <orders@lookapp.org>";
   const lines = licences.map((l) => `<tr><td style="padding:6px 12px">${productById(l.product)?.name || l.product}</td><td style="padding:6px 12px;font-family:monospace;font-size:16px"><b>${l.code}</b></td></tr>`).join("");
@@ -130,9 +148,14 @@ export async function mailCodes(email, licences, title) {
     <p>Ecco i tuoi codici BustaCraft. Scarica <b>Busta Hub</b> da <a style="color:#55d5ff" href="https://lookapp.org/bustacraft">lookapp.org/bustacraft</a>, accedi con questa email e premi <b>Attiva codice</b>.</p>
     <table style="border-collapse:collapse;background:#08152b;border:1px solid #4663a2">${lines}</table>
     <p style="color:#b0c4e8;font-size:12px">Ogni codice funziona su 3 computer del tuo account.</p></div>`;
-  await fetch("https://api.resend.com/emails", {
+  const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {})
+    },
     body: JSON.stringify({ from, to: [email], subject: "I tuoi codici BustaCraft", html })
   });
+  if (!response.ok && idempotencyKey) throw new Error(`Invio dei codici fallito (Resend ${response.status})`);
 }

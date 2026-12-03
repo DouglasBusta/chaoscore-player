@@ -59,17 +59,19 @@ export default async function handler(req, res) {
     });
   }
 
-  if (event.type !== "checkout.session.completed") {
+  const session = event.data.object;
+  const isBustaCraft = session.metadata?.kind === "bustacraft";
+  if (event.type !== "checkout.session.completed"
+      && !(isBustaCraft && event.type === "checkout.session.async_payment_succeeded")) {
     return res.status(200).json({ ok: true, ignored: event.type });
   }
 
-  const session = event.data.object;
-
   // BustaCraft plugins: licences + codes by e-mail (the album shop below is unchanged).
-  if (session.metadata?.kind === "bustacraft") {
+  if (isBustaCraft) {
+    if (session.payment_status !== "paid") return res.status(200).json({ ok: true, pendingPayment: true });
     const { fulfilOrder, priceCart } = await import("./_lib/bustacraft.js");
     const { products, totalCents } = priceCart(String(session.metadata.products || "").split(","));
-    if (typeof session.amount_total === "number" && session.amount_total !== totalCents) {
+    if (session.currency !== "eur" || session.amount_total !== totalCents) {
       return res.status(400).json({ ok: false, error: "Importo non corrisponde al catalogo" });
     }
     const email = session.customer_details?.email || session.customer_email;

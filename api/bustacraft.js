@@ -84,6 +84,10 @@ export default async function handler(req, res) {
       const { items, email } = req.body || {};
       if (!email || !String(email).includes("@")) return send(res, 400, { ok: false, error: "Email non valida" });
       const { products, totalCents } = priceCart(items);
+      const customId = `bustacraft:${products.map((p) => p.id).join(",")}:${String(email).trim().toLowerCase()}`;
+      if (customId.length > 127) {
+        return send(res, 400, { ok: false, error: "Per questo carrello usa il pagamento con carta." });
+      }
       const token = await paypalToken();
       const r = await fetch(`${PAYPAL_API}/v2/checkout/orders`, {
         method: "POST",
@@ -93,7 +97,7 @@ export default async function handler(req, res) {
           purchase_units: [{
             amount: { currency_code: "EUR", value: euro(totalCents) },
             description: "BustaCraft plugins",
-            custom_id: `bustacraft:${products.map((p) => p.id).join(",")}:${String(email).toLowerCase()}`.slice(0, 127)
+            custom_id: customId
           }]
         })
       });
@@ -104,20 +108,33 @@ export default async function handler(req, res) {
 
     if (action === "paypal-capture" && req.method === "POST") {
       const { orderID } = req.body || {};
+      if (typeof orderID !== "string" || !/^[a-zA-Z0-9]+$/.test(orderID)) {
+        return send(res, 400, { ok: false, error: "Ordine PayPal non valido" });
+      }
       const token = await paypalToken();
-      const r = await fetch(`${PAYPAL_API}/v2/checkout/orders/${encodeURIComponent(orderID)}/capture`, {
+      const orderUrl = `${PAYPAL_API}/v2/checkout/orders/${orderID}`;
+      let r = await fetch(`${orderUrl}/capture`, {
         method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
       });
-      const capture = await r.json();
+      let capture = await r.json();
+      if (!r.ok && capture.details?.some((d) => d.issue === "ORDER_ALREADY_CAPTURED")) {
+        // A previous attempt took the payment but could have failed to deliver the licences.
+        r = await fetch(orderUrl, { headers: { Authorization: `Bearer ${token}` } });
+        capture = await r.json();
+      }
       if (!r.ok || capture.status !== "COMPLETED") throw new Error(capture?.message || "Pagamento PayPal non completato");
       const unit = capture.purchase_units?.[0];
       const paid = unit?.payments?.captures?.[0];
-      const [, list, email] = String(unit?.payments?.captures?.[0]?.custom_id || unit?.custom_id || "").split(":");
-      const { products, totalCents } = priceCart(String(list || "").split(","));
-      // The amount actually captured must be the catalogue price of what is in the order.
-      if (Math.round(Number(paid?.amount?.value || 0) * 100) !== totalCents) throw new Error("Importo PayPal non corrisponde");
-      const result = await fulfilOrder({ orderRef: `paypal:${orderID}`, email, productIds: products.map((p) => p.id), amountCents: totalCents, provider: "paypal" });
-      return send(res, 200, { ok: true, email, codes: (result.licences || []).map((l) => ({ product: l.product, code: l.code })) });
+      const metadata = /^bustacraft:([^:]+):(.+)$/.exec(String(paid?.custom_id || unit?.custom_id || ""));
+      if (!metadata || !metadata[2].includes("@")) throw new Error("Ordine PayPal non riconosciuto");
+      const [, list, email] = metadata;
+      const { products, totalCents } = priceCart(list.split(","));
+      if (paid?.status !== "COMPLETED" || paid.amount?.currency_code !== "EUR"
+          || Math.round(Number(paid.amount?.value || 0) * 100) !== totalCents) {
+        throw new Error("Pagamento PayPal non corrisponde");
+      }
+      await fulfilOrder({ orderRef: `paypal:${orderID}`, email, productIds: products.map((p) => p.id), amountCents: totalCents, provider: "paypal" });
+      return send(res, 200, { ok: true });
     }
 
     // ---------------------------------------------------------------- logged-in actions
