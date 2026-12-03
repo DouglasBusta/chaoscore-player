@@ -5,6 +5,7 @@
 //   POST activate {code,machineId,machineName}   (login)  attaches the code to the account and this computer
 //   GET  licenses?machine=ID                     (login)  owned products, codes and the signed licence file
 //   POST request {product,message}               (login)  asks the owner to unlock a plugin for free
+//   POST deactivate {machineId}                  (login)  frees this computer on the account's licences
 //   GET  admin-requests / POST admin-decide {id,approve}  (owner only)
 //   GET  downloads?platform=mac-arm64|mac-x64|win-x64|linux-x64  (login)  what Busta Hub installs
 import {
@@ -151,6 +152,15 @@ export default async function handler(req, res) {
         products: expandProducts(isOwner(user) ? ["total"] : licences.map((l) => l.product)),
         license: machineId ? signLicense({ email: user.email, machineId, products: isOwner(user) ? ["total"] : products }) : null
       });
+    }
+
+    // Frees this computer's slot on every licence of the account (Busta Hub > Settings > Licences).
+    if (action === "deactivate" && req.method === "POST") {
+      if (!needUser()) return;
+      const machineId = String(req.body?.machineId || "").slice(0, 200);
+      const licences = await db(`bc_licenses?user_id=eq.${user.id}&select=id`);
+      for (const l of licences) await db(`bc_activations?license_id=eq.${l.id}&machine_id=eq.${encodeURIComponent(machineId)}`, { method: "DELETE" });
+      return send(res, 200, { ok: true });
     }
 
     if (action === "request" && req.method === "POST") {
