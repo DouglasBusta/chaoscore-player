@@ -58,24 +58,63 @@ if (renderer) {
   }, (c) => c.setHSL(.6, .2, .75 + Math.random() * .25), 3, .9);
   scene.add(stars);
 
-  let mx = 0, my = 0, scroll = 0;
-  addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-  addEventListener("scroll", () => { scroll = scrollY / Math.max(1, document.body.scrollHeight - innerHeight); }, { passive: true });
-  const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
-  addEventListener("resize", resize); resize();
-
+  let mx = 0, my = 0, scroll = 0, raf = null;
+  let contextLost = false, previousFrame = performance.now();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let last = performance.now(), running = true;
-  document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) { last = performance.now(); requestAnimationFrame(frame); } });
+
+  addEventListener("pointermove", (event) => {
+    mx = event.clientX / Math.max(1, canvas.clientWidth) - .5;
+    my = event.clientY / Math.max(1, canvas.clientHeight) - .5;
+  });
+  const updateScroll = () => {
+    scroll = Math.max(0, Math.min(1, scrollY / Math.max(1, document.body.scrollHeight - innerHeight)));
+  };
+  addEventListener("scroll", updateScroll, { passive: true });
+
+  const suspend = () => {
+    if (raf === null) return;
+    cancelAnimationFrame(raf);
+    raf = null;
+  };
+  const schedule = () => {
+    if (raf === null && !document.hidden && !contextLost) raf = requestAnimationFrame(frame);
+  };
+  const resume = () => {
+    previousFrame = performance.now();
+    updateScroll();
+    schedule();
+  };
+  const resize = () => {
+    const width = Math.max(1, canvas.clientWidth), height = Math.max(1, canvas.clientHeight);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
+    const previousSize = renderer.getSize(new THREE.Vector2());
+    if (previousSize.x !== width || previousSize.y !== height) renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    updateScroll();
+    schedule();
+  };
   function frame(now) {
-    if (!running) return;
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!still) { galaxy.rotation.y += dt * .035; stars.rotation.y += dt * .004; }
-    camera.position.x += (mx * 140 - camera.position.x) * .04;
-    camera.position.y += (120 - my * 90 - scroll * 160 - camera.position.y) * .04;
-    camera.lookAt(0, -scroll * 120, 0);
+    raf = null;
+    if (document.hidden || contextLost) return;
+    const dt = Math.max(0, Math.min(.05, (now - previousFrame) / 1000));
+    previousFrame = now;
+    if (!still) {
+      galaxy.rotation.y += dt * .035;
+      stars.rotation.y += dt * .004;
+      camera.position.x += (mx * 140 - camera.position.x) * .04;
+      camera.position.y += (120 - my * 90 - scroll * 160 - camera.position.y) * .04;
+      camera.lookAt(0, -scroll * 120, 0);
+    } else {
+      camera.lookAt(0, 0, 0);
+    }
     renderer.render(scene, camera);
-    requestAnimationFrame(frame);
+    if (!still) schedule();
   }
-  requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange", () => document.hidden ? suspend() : resume());
+  canvas.addEventListener("webglcontextlost", () => { contextLost = true; suspend(); });
+  canvas.addEventListener("webglcontextrestored", () => { contextLost = false; resize(); resume(); });
+  addEventListener("resize", resize);
+  resize();
 }
