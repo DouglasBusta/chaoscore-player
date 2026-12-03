@@ -268,3 +268,5 @@ footer { text-align: center; padding: 50px 16px 30px; color: var(--muted); font-
 .beta-note { margin-top: 16px; padding: 10px 14px; border-left: 4px solid var(--lime); background: rgba(165, 255, 40, .1); border-radius: 0 6px 6px 0; font-size: .9rem; }
 
 .detail-close { position: absolute; top: 10px; right: 10px; z-index: 2; }
+
+.detail .en { display: block; margin-top: 6px; font-style: italic; color: var(--muted); font-size: .92em; }
