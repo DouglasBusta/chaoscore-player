@@ -299,7 +299,7 @@
   });
 
   // Busta Hub download links (from the manifest).
-  fetch("/bustacraft/hub-manifest.json").then((r) => r.json()).then((m) => {
+  fetch("/bustacraft/hub-manifest.json", { cache: "no-cache" }).then((r) => r.json()).then((m) => {
     document.querySelectorAll("[data-hub]").forEach((a) => {
       const url = m.hub?.[a.dataset.hub];
       if (url) a.href = url; else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "In arrivo"; a.style.opacity = .55; }
