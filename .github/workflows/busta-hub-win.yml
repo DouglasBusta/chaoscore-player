@@ -1,0 +1,39 @@
+name: Busta Hub Windows installation
+on:
+  push:
+    branches: [qa/busta-hub-windows-101]
+permissions:
+  contents: read
+jobs:
+  install-and-launch:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install for current user and verify main window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $install = Start-Process -FilePath "$PWD\Setup.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installer exit code $($install.ExitCode)" }
+          $exe = "$env:LOCALAPPDATA\Programs\BustaCraft\Busta Hub\Busta Hub.exe"
+          if (!(Test-Path $exe)) { throw "Executable not installed" }
+          $p = Start-Process -FilePath $exe -PassThru
+          try {
+            for ($i = 0; $i -lt 40; $i++) {
+              Start-Sleep 1
+              $p.Refresh()
+              if ($p.HasExited) { throw "Hub exited during launch: $($p.ExitCode)" }
+              if ($p.MainWindowTitle -eq 'Busta Hub' -and $p.Responding) {
+                Write-Host "Verified Busta Hub main window on $([Environment]::OSVersion.VersionString)"
+                return
+              }
+            }
+            throw "Expected Busta Hub main window. Observed: $($p.MainWindowTitle)"
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+          }
