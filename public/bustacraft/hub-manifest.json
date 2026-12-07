@@ -1,12 +1,12 @@
 {
   "version": "2026.12.02",
   "hub": {
-    "mac-arm64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.3/BustaHub-1.0.3-macOS-Apple-Silicon.pkg",
-    "mac-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.3/BustaHub-1.0.3-macOS-Intel.pkg",
-    "win-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.3/BustaHub-1.0.3-Windows-x64-Setup.exe",
-    "linux-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.3/BustaHub-1.0.3-Linux-x64.tar.gz"
+    "mac-arm64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.4/BustaHub-1.0.4-macOS-Apple-Silicon.pkg",
+    "mac-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.4/BustaHub-1.0.4-macOS-Intel.pkg",
+    "win-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.4/BustaHub-1.0.4-Windows-x64-Setup.exe",
+    "linux-x64": "https://github.com/DouglasBusta/chaoscore-player/releases/download/busta-hub-1.0.4/BustaHub-1.0.4-Linux-x64.tar.gz"
   },
   "packages": [],
-  "hubRevision": 5,
-  "hubVersion": "1.0.3"
+  "hubRevision": 6,
+  "hubVersion": "1.0.4"
 }
