@@ -103,9 +103,9 @@ export const PACKAGES = [
   "name": "BustaCraft Forge",
   "platform": "mac-arm64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 77588191,
-  "sha256": "6fa065f59da34beaa56e3c35ef259ea7b32756f98454259a4d1d4759c388982e",
+  "version": "2026.12.08",
+  "size": 76333734,
+  "sha256": "9e9fbeb2b8e47bcba4d2897bc4370e5a8e5411b2027fd844bf5b20646add21e0",
   "formats": [
    "AU",
    "Standalone",
@@ -113,7 +113,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.02-forge-mac-arm64.zip"
+   "bustacraft-2026.12.08-forge-mac-arm64.zip"
   ]
  },
  {
@@ -350,9 +350,9 @@ export const PACKAGES = [
   "name": "BustaCraft Forge",
   "platform": "mac-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 79316745,
-  "sha256": "05a31bba0b39a4f28c47b0cb38b05930e6e881052fb3931d10e1bb80f208416c",
+  "version": "2026.12.08",
+  "size": 77997458,
+  "sha256": "a7d6e472cf62a8051165fb9c603d87704690eb59cb59ce86a8a237de773e37ce",
   "formats": [
    "AU",
    "Standalone",
@@ -360,7 +360,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.02-forge-mac-x64.zip"
+   "bustacraft-2026.12.08-forge-mac-x64.zip"
   ]
  },
  {
@@ -592,16 +592,16 @@ export const PACKAGES = [
   "name": "BustaCraft Forge",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.07",
-  "size": 59931641,
-  "sha256": "5bbd3e90aab164584d9d22a5c5d6e29dd634c975b83795aeba7fdb1fd18f8a44",
+  "version": "2026.12.08",
+  "size": 60012243,
+  "sha256": "eee72161afd47a12c0ea14f3e3d5fec041aaaea094c5076d48ee1c3d24f464a9",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.07-forge-win-x64.zip"
+   "bustacraft-2026.12.08-forge-win-x64.zip"
   ]
  },
  {
@@ -826,16 +826,16 @@ export const PACKAGES = [
   "name": "BustaCraft Forge",
   "platform": "linux-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 61591764,
-  "sha256": "c3fa648b368cec1a0385bbf46a32ae22023afa73130666c967aa2f67db9ccbd0",
+  "version": "2026.12.08",
+  "size": 60584376,
+  "sha256": "59366dd9b67fed016f7d55f91d5159e13bf43eb91d893d507d1af9ed7ba197c4",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.02-forge-linux-x64.zip"
+   "bustacraft-2026.12.08-forge-linux-x64.zip"
   ]
  },
  {
