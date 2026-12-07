@@ -502,16 +502,16 @@ export const PACKAGES = [
   "name": "BustaCraft - BoX",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 99529533,
-  "sha256": "18b18ca875495c9e9b6a052961565ae2ea68e38058594884bd69ea95f08206ab",
+  "version": "2026.12.07",
+  "size": 97283186,
+  "sha256": "f3b0af7d236f5b0426dd4af5df56c580f7c4f9154baba48bde6313a6f1d2cf3d",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-box-win-x64.zip"
+   "bustacraft-2026.12.07-box-win-x64.zip"
   ]
  },
  {
@@ -520,16 +520,16 @@ export const PACKAGES = [
   "name": "BustaCraft Tape BuStop",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 49195299,
-  "sha256": "5e22cb61505df31ddb5c6cf76d6a2ef0480317a9bca0f0fbe141e81dec7bab43",
+  "version": "2026.12.07",
+  "size": 48132776,
+  "sha256": "3c3f77638865e48813824b37a1e92269b944facf854f48982e38e5a7d6e679cb",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-bustop-win-x64.zip"
+   "bustacraft-2026.12.07-bustop-win-x64.zip"
   ]
  },
  {
@@ -538,16 +538,16 @@ export const PACKAGES = [
   "name": "BustaCraft Choppalo",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 43431220,
-  "sha256": "137f7ea1239a36c141d6dda29e2b9a41dd0be9a417e54b6093723e13951c517a",
+  "version": "2026.12.07",
+  "size": 42343972,
+  "sha256": "782f82227e3c5c8417c97c764f785ba2af581b4747ac670d14af7eb9156081f1",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.02-choppalo-win-x64.zip"
+   "bustacraft-2026.12.07-choppalo-win-x64.zip"
   ]
  },
  {
@@ -556,16 +556,16 @@ export const PACKAGES = [
   "name": "BustaCraft DiskBreak",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 48075970,
-  "sha256": "2219dfcdceade6f95df15474645d6368ce0b5992087466cc322ee43c55c59379",
+  "version": "2026.12.07",
+  "size": 47031788,
+  "sha256": "e3d8ed58551f85412cdc561a565b0ddc875893227d76eddfdc0fa580c0930bbc",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-diskbreak-win-x64.zip"
+   "bustacraft-2026.12.07-diskbreak-win-x64.zip"
   ]
  },
  {
@@ -574,16 +574,16 @@ export const PACKAGES = [
   "name": "BustaCraft Flexon",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 47040865,
-  "sha256": "ee546412d200cb5abea27d01240e519876e2197dedb4b86af8c68a04a9db8c3e",
+  "version": "2026.12.07",
+  "size": 46008303,
+  "sha256": "f33a75553242452e4fdaad304c83115faf8bc82189203902697a75bea739fcd1",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-flexon-win-x64.zip"
+   "bustacraft-2026.12.07-flexon-win-x64.zip"
   ]
  },
  {
@@ -592,16 +592,16 @@ export const PACKAGES = [
   "name": "BustaCraft Forge",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 60911006,
-  "sha256": "ff86bb46d446ddaed23a76551f7288940cd94a4b8691059f2c3b0b5be697c2f8",
+  "version": "2026.12.07",
+  "size": 59931641,
+  "sha256": "5bbd3e90aab164584d9d22a5c5d6e29dd634c975b83795aeba7fdb1fd18f8a44",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.02-forge-win-x64.zip"
+   "bustacraft-2026.12.07-forge-win-x64.zip"
   ]
  },
  {
@@ -610,16 +610,16 @@ export const PACKAGES = [
   "name": "BustaCraft Freakener",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 48797391,
-  "sha256": "861b6585af35733d2919edc31eb30e56ab23d91b20a3edab3dd26077c3f3ea23",
+  "version": "2026.12.07",
+  "size": 47757534,
+  "sha256": "f869a664c1f6039c683c189f282ee19887d912c7d3e962a5460528d6e20a5bd0",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-freakener-win-x64.zip"
+   "bustacraft-2026.12.07-freakener-win-x64.zip"
   ]
  },
  {
@@ -628,16 +628,16 @@ export const PACKAGES = [
   "name": "BustaCraft Granello",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 48505833,
-  "sha256": "cc4691f99c645dab0d443f291f6d0027c59c483f9b749bb401c9737a89ced0d6",
+  "version": "2026.12.07",
+  "size": 47414764,
+  "sha256": "fc89afac54f3d3beee5c8120b4a6effbfaa4b28f1541e9a4eef6d2c159fc9e3c",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-granello-win-x64.zip"
+   "bustacraft-2026.12.07-granello-win-x64.zip"
   ]
  },
  {
@@ -646,16 +646,16 @@ export const PACKAGES = [
   "name": "BustaCraft - Tremulo",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 25064137,
-  "sha256": "d8ef61833490d29f234017376e824462221dfeef01c0fdeded22d195004eea67",
+  "version": "2026.12.07",
+  "size": 24675660,
+  "sha256": "c2e414d1aad6dda90b822543dad553d7bc418fef0fcf4b474e2047369e3ba4c2",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-tremulo-win-x64.zip"
+   "bustacraft-2026.12.07-tremulo-win-x64.zip"
   ]
  },
  {
@@ -664,16 +664,16 @@ export const PACKAGES = [
   "name": "BustaCraft AtmosRiser",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 48252715,
-  "sha256": "14718faa1d61aec4885f390215957cb42cbe9059a08af5535c28415cd304dcc2",
+  "version": "2026.12.07",
+  "size": 47180952,
+  "sha256": "39c11773a9ce23fa320931e4b92f834db5913f75ec3805aec4042c4165066021",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-atmosriser-win-x64.zip"
+   "bustacraft-2026.12.07-atmosriser-win-x64.zip"
   ]
  },
  {
@@ -682,16 +682,16 @@ export const PACKAGES = [
   "name": "BustaCraft UnEcho",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 47742379,
-  "sha256": "95b86bdc51b33a80d9790a69502903c45f2bea5adf1756a1413356c3e54cfa00",
+  "version": "2026.12.07",
+  "size": 46715059,
+  "sha256": "ba2864c9fa8d3fc0598194e2d983c604b6695e0e586e652892d8bd4f9332e68b",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-unecho-win-x64.zip"
+   "bustacraft-2026.12.07-unecho-win-x64.zip"
   ]
  },
  {
@@ -700,16 +700,16 @@ export const PACKAGES = [
   "name": "BustaCraft Verbero",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 48869133,
-  "sha256": "cac08616d118ad956273a0254f924cfd04d8c1cfbb59e48c7ce24cf6a7c01e0b",
+  "version": "2026.12.07",
+  "size": 47830048,
+  "sha256": "f61ff8e6cd07fce46c92634e617a954162371cff674f740ecf39aba8ee784a85",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.02-verbero-win-x64.zip"
+   "bustacraft-2026.12.07-verbero-win-x64.zip"
   ]
  },
  {
@@ -718,16 +718,16 @@ export const PACKAGES = [
   "name": "BustaCraft - Voiceless",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.02",
-  "size": 32694538,
-  "sha256": "eeeee59dd24b3465571ac7a1bbb15d8e053a9fd2759441196c7131afcb39db81",
+  "version": "2026.12.07",
+  "size": 31593053,
+  "sha256": "325ade97a87d6c585444c84b2e2a5297a98f17e995695ee3c0b858df5db24c49",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": true,
   "assets": [
-   "bustacraft-2026.12.02-voiceless-win-x64.zip"
+   "bustacraft-2026.12.07-voiceless-win-x64.zip"
   ]
  },
  {
