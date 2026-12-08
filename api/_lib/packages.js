@@ -155,6 +155,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "kickbuster-mac-arm64",
+  "product": "kickbuster",
+  "name": "BustaCraft - KickBuster",
+  "platform": "mac-arm64",
+  "kind": "plugin",
+  "version": "2026.12.08",
+  "size": 34014429,
+  "sha256": "ea84a088fc3f1898bfd8d1112697cd55940d92098506cb9d6a48c80706d7f36c",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.08-kickbuster-mac-arm64.zip"
+  ]
+ },
+ {
   "id": "tremulo-mac-arm64",
   "product": "tremulo",
   "name": "BustaCraft - Tremulo",
@@ -402,6 +421,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "kickbuster-mac-x64",
+  "product": "kickbuster",
+  "name": "BustaCraft - KickBuster",
+  "platform": "mac-x64",
+  "kind": "plugin",
+  "version": "2026.12.08",
+  "size": 35004692,
+  "sha256": "60caead18e119fe2a9b2b82aa269812de7821cb978d9e5a81f6cd8800c52a16e",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.08-kickbuster-mac-x64.zip"
+  ]
+ },
+ {
   "id": "tremulo-mac-x64",
   "product": "tremulo",
   "name": "BustaCraft - Tremulo",
@@ -641,6 +679,24 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "kickbuster-win-x64",
+  "product": "kickbuster",
+  "name": "BustaCraft - KickBuster",
+  "platform": "win-x64",
+  "kind": "plugin",
+  "version": "2026.12.08",
+  "size": 23859989,
+  "sha256": "b219fe2c911bb54b666316d6efee7b9f5bce0ee9243ba917d0b7bf798a8e0f19",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.08-kickbuster-win-x64.zip"
+  ]
+ },
+ {
   "id": "tremulo-win-x64",
   "product": "tremulo",
   "name": "BustaCraft - Tremulo",
@@ -872,6 +928,24 @@ export const PACKAGES = [
   "requiresSeparateRuntime": false,
   "assets": [
    "bustacraft-2026.12.02-granello-linux-x64.zip"
+  ]
+ },
+ {
+  "id": "kickbuster-linux-x64",
+  "product": "kickbuster",
+  "name": "BustaCraft - KickBuster",
+  "platform": "linux-x64",
+  "kind": "plugin",
+  "version": "2026.12.08",
+  "size": 24075102,
+  "sha256": "93930d119f74570f095810232fd07c64ea014179827ea5ee7494a32c3ed37ae3",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.08-kickbuster-linux-x64.zip"
   ]
  },
  {

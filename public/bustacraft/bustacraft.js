@@ -18,7 +18,8 @@
     diskbreak: ["Stretch, stutter e varispeed in tre moduli da riordinare, guidati dall'inviluppo.", ["Stretch con grano e intonazione", "Stutter a tempo con probabilità", "Varispeed con wow, flutter, scratch"]],
     freakener: ["Il suono di una cassetta consumata e di un walkman che si inceppa.", ["Qualità del nastro, distorsione, rumore", "Wow e desync per banda", "Glitch e parassiti controllabili"]],
     bustop: ["Il tape stop e la ripartenza del nastro, a tempo con la DAW.", ["Tempo di frenata e di ripartenza", "Curva prima/lineare/dopo", "Total Control sulla velocità"]],
-    tremulo: ["Il “fan-plugin” che stavi cercando, sarà come parlarci davanti e giocare con la velocità.<span class=\"en\" lang=\"en\">The “fan-plugin” you were looking for: like talking in front of a fan and playing with its speed.</span>", ["Forme d'onda, sync e Hz", "Groove, feel e accent a step", "Smooth, vintage e dinamica"]]
+    tremulo: ["Il “fan-plugin” che stavi cercando, sarà come parlarci davanti e giocare con la velocità.<span class=\"en\" lang=\"en\">The “fan-plugin” you were looking for: like talking in front of a fan and playing with its speed.</span>", ["Forme d'onda, sync e Hz", "Groove, feel e accent a step", "Smooth, vintage e dinamica"]],
+    kickbuster: ["Il pompaggio della cassa senza sidechain: la grancassa batte a tempo e la morsa schiaccia il volume come vuoi tu.<span class=\"en\" lang=\"en\">Kick pumping with no sidechain: the drum hits in time and the vise squeezes the volume the way you want.</span>", ["16 curve pronte, modificabili trascinando la linea", "A tempo con la DAW o innescato dal sidechain", "Attacco, lunghezza, offset e banda solo sui bassi"]]
   };
 
   let catalog = [];
