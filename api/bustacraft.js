@@ -95,7 +95,10 @@ export default async function handler(req, res) {
   const action = String(req.query?.a || "");
   try {
     if (action === "catalog") {
-      return send(res, 200, { ok: true, products: CATALOG });
+      // "updated" = newest package version of the product, for the "last updated" order on the site.
+      const updated = {};
+      for (const p of PACKAGES) if ((p.kind || "plugin") === "plugin" && String(p.version) > (updated[p.product] || "")) updated[p.product] = String(p.version);
+      return send(res, 200, { ok: true, products: CATALOG.map((p) => ({ ...p, updated: updated[p.id] || "" })) });
     }
 
     if (action === "stripe-checkout" && req.method === "POST") {

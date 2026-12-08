@@ -160,9 +160,9 @@ export const PACKAGES = [
   "name": "BustaCraft - KickBuster",
   "platform": "mac-arm64",
   "kind": "plugin",
-  "version": "2026.12.08",
-  "size": 34014429,
-  "sha256": "ea84a088fc3f1898bfd8d1112697cd55940d92098506cb9d6a48c80706d7f36c",
+  "version": "2026.12.09",
+  "size": 34062254,
+  "sha256": "adf32d0fc4a71f2726c0fc45df59933369462344e1518eda9abdb917ebbcaba3",
   "formats": [
    "AU",
    "Standalone",
@@ -170,7 +170,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.08-kickbuster-mac-arm64.zip"
+   "bustacraft-2026.12.09-kickbuster-mac-arm64.zip"
   ]
  },
  {
@@ -426,9 +426,9 @@ export const PACKAGES = [
   "name": "BustaCraft - KickBuster",
   "platform": "mac-x64",
   "kind": "plugin",
-  "version": "2026.12.08",
-  "size": 35004692,
-  "sha256": "60caead18e119fe2a9b2b82aa269812de7821cb978d9e5a81f6cd8800c52a16e",
+  "version": "2026.12.09",
+  "size": 35067466,
+  "sha256": "4d6cb12121a61851dee60af96db0c9b30be304aa7d0a3591a2247db11c2e8e73",
   "formats": [
    "AU",
    "Standalone",
@@ -436,7 +436,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.08-kickbuster-mac-x64.zip"
+   "bustacraft-2026.12.09-kickbuster-mac-x64.zip"
   ]
  },
  {
@@ -684,16 +684,16 @@ export const PACKAGES = [
   "name": "BustaCraft - KickBuster",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.08",
-  "size": 23859989,
-  "sha256": "b219fe2c911bb54b666316d6efee7b9f5bce0ee9243ba917d0b7bf798a8e0f19",
+  "version": "2026.12.09",
+  "size": 23902509,
+  "sha256": "8fc6c9acac4c03015bd0e00973eeefee2f480da0ab79e9f67833fb5ee2e62c8e",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.08-kickbuster-win-x64.zip"
+   "bustacraft-2026.12.09-kickbuster-win-x64.zip"
   ]
  },
  {
@@ -936,16 +936,16 @@ export const PACKAGES = [
   "name": "BustaCraft - KickBuster",
   "platform": "linux-x64",
   "kind": "plugin",
-  "version": "2026.12.08",
-  "size": 24075102,
-  "sha256": "93930d119f74570f095810232fd07c64ea014179827ea5ee7494a32c3ed37ae3",
+  "version": "2026.12.09",
+  "size": 24120171,
+  "sha256": "acba01b0668f1438e822268ef8457693597c349a82e70e148c2458c10b3b1086",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.08-kickbuster-linux-x64.zip"
+   "bustacraft-2026.12.09-kickbuster-linux-x64.zip"
   ]
  },
  {

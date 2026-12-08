@@ -301,3 +301,14 @@ dialog.unlock::backdrop { background: rgb(2 8 18 / .7); }
 .unlock-body [hidden], .unlock-body .message:empty { display: none; }
 .unlock-share button, .unlock-retry { justify-self: start; }
 .unlock-body .field input { min-width: 0; width: 100%; }
+
+/* Order of the plugin grid: a small backlit LCD selector, like the 2000s hi-fi displays. */
+.order-row { width: min(1120px, calc(100vw - 32px)); margin: 0 auto 16px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.order-row label { font: 700 .74rem Orbitron, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.order-select {
+  min-height: 38px; padding: 0 12px; cursor: pointer;
+  font: 700 .8rem Orbitron, sans-serif; letter-spacing: .04em; color: var(--lime);
+  background: var(--lcd-bg); border: 2px solid var(--silver-2); border-radius: 7px;
+  box-shadow: inset 0 0 12px rgba(85, 213, 255, .25), 0 2px 0 #3d4350;
+}
+.order-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }

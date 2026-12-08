@@ -19,7 +19,7 @@
     freakener: ["Il suono di una cassetta consumata e di un walkman che si inceppa.", ["Qualità del nastro, distorsione, rumore", "Wow e desync per banda", "Glitch e parassiti controllabili"]],
     bustop: ["Il tape stop e la ripartenza del nastro, a tempo con la DAW.", ["Tempo di frenata e di ripartenza", "Curva prima/lineare/dopo", "Total Control sulla velocità"]],
     tremulo: ["Il “fan-plugin” che stavi cercando, sarà come parlarci davanti e giocare con la velocità.<span class=\"en\" lang=\"en\">The “fan-plugin” you were looking for: like talking in front of a fan and playing with its speed.</span>", ["Forme d'onda, sync e Hz", "Groove, feel e accent a step", "Smooth, vintage e dinamica"]],
-    kickbuster: ["Il pompaggio della cassa senza sidechain: la grancassa batte a tempo e la morsa schiaccia il volume come vuoi tu.<span class=\"en\" lang=\"en\">Kick pumping with no sidechain: the drum hits in time and the vise squeezes the volume the way you want.</span>", ["16 curve pronte, modificabili trascinando la linea", "A tempo con la DAW o innescato dal sidechain", "Attacco, lunghezza, offset e banda solo sui bassi"]]
+    kickbuster: ["Il pompaggio della cassa senza sidechain: la grancassa batte a tempo e la morsa schiaccia il volume come vuoi tu.<span class=\"en\" lang=\"en\">Kick pumping with no sidechain: the drum hits in time and the vise squeezes the volume the way you want.</span>", ["16 curve pronte, da ridisegnare con i nodi sullo schermo (aggiungi, sposta, piega)", "Due viste: animazione della cassa oppure schermo grande con onda e curva", "A tempo con la DAW o innescato dal sidechain", "Attacco, lunghezza, offset e banda solo sui bassi"]]
   };
 
   let catalog = [];
@@ -66,7 +66,12 @@
   // ---------------------------------------------------------------- catalogue and expanding panels
   function renderCatalog() {
     document.querySelectorAll("[data-price]").forEach((el) => { const p = byId(el.dataset.price); if (p) el.innerHTML = priceHtml(p); });
-    $("#plugin-grid").innerHTML = catalog.filter((p) => p.id !== "total").map((p) => `
+    // Order chosen by the visitor: as published (catalogue), alphabetical, or last updated first.
+    const order = $("#plugin-order") ? $("#plugin-order").value : "pub";
+    const shown = catalog.filter((p) => p.id !== "total").map((p, i) => ({ p, i }));
+    if (order === "az") shown.sort((a, b) => a.p.name.localeCompare(b.p.name, "it", { sensitivity: "base" }) || a.i - b.i);
+    if (order === "upd") shown.sort((a, b) => String(b.p.updated || "").localeCompare(String(a.p.updated || "")) || b.i - a.i);
+    $("#plugin-grid").innerHTML = shown.map(({ p }) => `
       <button class="card" type="button" data-open="${p.id}">
         <img src="/bustacraft/covers/${p.id}.jpg" alt="${p.name}" loading="lazy">
         <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3><div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
@@ -309,6 +314,11 @@
 
   fetch(`${API}?a=catalog`).then((r) => r.json()).then((d) => {
     catalog = (d.products || []).filter((p) => !p.free);
+    const orderBox = $("#plugin-order");
+    if (orderBox) {
+      try { const saved = localStorage.getItem("bc-plugin-order"); if (["pub", "az", "upd"].includes(saved)) orderBox.value = saved; } catch (e) {}
+      orderBox.onchange = () => { try { localStorage.setItem("bc-plugin-order", orderBox.value); } catch (e) {} renderCatalog(); };
+    }
     renderCatalog(); renderCart();
     if (sharedRequest || params.has("account")) showAccount();
     else if (byId(params.get("product"))) openUnlock(byId(params.get("product")));
