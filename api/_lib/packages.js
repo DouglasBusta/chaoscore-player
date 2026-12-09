@@ -578,16 +578,16 @@ export const PACKAGES = [
   "name": "BustaCraft - BoX",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.07",
-  "size": 97283186,
-  "sha256": "f3b0af7d236f5b0426dd4af5df56c580f7c4f9154baba48bde6313a6f1d2cf3d",
+  "version": "2026.12.10",
+  "size": 97330337,
+  "sha256": "5bb3c63eb09614940a04fea3de9a9e7d5ae93fcbf62bde437447138fe0115770",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.07-box-win-x64.zip"
+   "bustacraft-2026.12.10-box-win-x64.zip"
   ]
  },
  {
@@ -722,16 +722,16 @@ export const PACKAGES = [
   "name": "BustaCraft - KickBuster",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.09",
-  "size": 23902509,
-  "sha256": "8fc6c9acac4c03015bd0e00973eeefee2f480da0ab79e9f67833fb5ee2e62c8e",
+  "version": "2026.12.10",
+  "size": 23908897,
+  "sha256": "8449b8af8123eb2656840dda8440783703b5944594a0a7cc78d9f6130ecbfceb",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.09-kickbuster-win-x64.zip"
+   "bustacraft-2026.12.10-kickbuster-win-x64.zip"
   ]
  },
  {
