@@ -61,7 +61,13 @@
   var saved = store.get() || {};
   var onAlbum = isAlbumPath(location.pathname) && !!document.getElementById("tracks");
   var recent = saved.ts && Date.now() - saved.ts < 1000 * 60 * 60 * 24 * 3;
-  if (!onAlbum && !(recent && typeof saved.index === "number")) { window.__lookPlayerBooting = false; return; }
+  // The player belongs to #chaoscore tag owners only. It turns on when the album page has checked the tag
+  // (the page sends "look-chaos-verified"), then it follows the person around the site for this tab only.
+  var ON = "look-player-on";
+  var turnedOn = false;
+  try { turnedOn = sessionStorage.getItem(ON) === "1"; } catch (e) {}
+  var localOpen = /^\/__open\//.test(location.pathname); // local test page without the login check
+  if (!onAlbum && !(turnedOn && typeof saved.index === "number")) { window.__lookPlayerBooting = false; return; }
 
   function needTracks(done) {
     if (window.CHAOSCORE_TRACKS && window.CHAOSCORE_ALBUM) { album = window.CHAOSCORE_ALBUM; tracks = window.CHAOSCORE_TRACKS; done(); return; }
@@ -91,7 +97,7 @@
   function boot() {
     if (!document.querySelector('link[href^="/look-player.css"]')) {
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "/look-player.css?v=7";
+      css.rel = "stylesheet"; css.href = "/look-player.css?v=8";
       document.head.appendChild(css);
     }
     var audio = new Audio();
@@ -631,13 +637,30 @@
     var startIndex = typeof saved.index === "number" && saved.index < tracks.length ? saved.index : 0;
     load(startIndex, recent ? saved.time || 0 : 0);
     renderPlay(); renderVolume();
-    place(false); root.classList.add("is-in"); // not in rAF: a hidden tab would leave the card in the corner
-    requestAnimationFrame(function () { place(false); });
+    // show the card only once its stylesheet is in: measured without it, the card is huge and lands at the top
+    var styled = function () { return getComputedStyle(mini).position === "fixed" && mini.offsetHeight > 0 && mini.offsetHeight < 120; };
+    (function show() {
+      if (!styled()) { setTimeout(show, 50); return; }
+      place(false); root.classList.add("is-in"); // not in rAF: a hidden tab would leave the card in the corner
+      requestAnimationFrame(function () { place(false); });
+    })();
+    var replace = function () { if (prog === 0 && styled()) place(false); };
+    if (window.ResizeObserver) new ResizeObserver(replace).observe(mini);
+    if (window.visualViewport) visualViewport.addEventListener("resize", replace); // phone address bar coming and going
+    addEventListener("pageshow", replace);
+    addEventListener("orientationchange", function () { setTimeout(replace, 300); });
     window.__lookPlayerBooting = false;
     window.dispatchEvent(new CustomEvent("look-player-ready"));
   }
 
-  var go = function () { needTracks(boot); };
+  var go = function () {
+    if (onAlbum && !window.__lookChaosVerified && !localOpen) { // wait for the tag check of the album page
+      window.addEventListener("look-chaos-verified", go, { once: true });
+      return;
+    }
+    try { sessionStorage.setItem(ON, "1"); } catch (e) {}
+    needTracks(boot);
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go, { once: true });
   else go();
 })();

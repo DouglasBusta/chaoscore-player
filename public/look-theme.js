@@ -65,7 +65,7 @@
 
   var css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/look-theme.css?v=6";
+  css.href = "/look-theme.css?v=7";
   document.head.appendChild(css);
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -277,19 +277,27 @@
     var html = "";
     boxes.forEach(function (el, i) {
       var r = el.getBoundingClientRect();
-      var size = Math.max(32, Math.min(54, r.width * .085));
-      var h = size * .9; // the drawing is 64 x 58
-      // brim resting on the top edge, a little sunk like soft cloth; left corner first, then the right one
-      var tries = [{ x: r.left + sx - size * .12, side: "" }, { x: r.right + sx - size * .88, side: " r" }];
-      for (var k = 0; k < tries.length; k++) {
-        var x = tries[k].x, y = r.top + sy - h * .74;
-        var q = { l: x + 3, t: y + 3, r: x + size - 3, b: y + h - 2 };
-        if (x < 4 || x + size > W - 4) continue; // never cut by the edge of the screen
-        if (hits(q)) continue;
-        placed.push(q);
-        html += '<i class="look-hat' + tries[k].side + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + size.toFixed(1) + "px;--k:" + (.7 + (i % 5) * .12).toFixed(2) + '">' + HAT + "</i>";
-        break;
+      var big = Math.max(32, Math.min(54, r.width * .085));
+      // biggest hat that fits on a corner without covering words: try both corners, then shrink a bit and retry
+      for (var size = big; size >= 20; size -= 3) {
+        var h = size * .9; // the drawing is 64 x 58
+        var tries = [{ x: r.left + sx - size * .12, side: "" }, { x: r.right + sx - size * .88, side: " r" }];
+        for (var k = 0; k < tries.length; k++) {
+          var x = tries[k].x, y = r.top + sy - h * .74; // brim resting on the top edge
+          var q = { l: x + 3, t: y + 3, r: x + size - 3, b: y + h - 2 };
+          if (x < 4 || x + size > W - 4) continue; // never cut by the edge of the screen
+          if (hits(q)) continue;
+          placed.push(q);
+          html += '<i class="look-hat' + tries[k].side + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + size.toFixed(1) + "px;--k:" + (.7 + (i % 5) * .12).toFixed(2) + '">' + HAT + "</i>";
+          return;
+        }
       }
+    });
+    // bars that stay at the top while scrolling must pass over the hats
+    Array.prototype.forEach.call(document.body.querySelectorAll("header, nav, .topbar, [class*=topbar], [class*=header]"), function (bar) {
+      if (bar.closest("#look-player, #look-dock, #look-xmas-banner")) return;
+      var cs = getComputedStyle(bar);
+      if ((cs.position === "sticky" || cs.position === "fixed") && (cs.zIndex === "auto" || +cs.zIndex < 60)) bar.style.zIndex = "60";
     });
     if (layer.__html !== html) { layer.innerHTML = html; layer.__html = html; }
   }

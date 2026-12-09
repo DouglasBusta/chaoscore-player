@@ -214,7 +214,7 @@ html body:has(.look-unified-back) { padding-top: 56px !important; }
 #look-xmas-banner .look-xmas-btn { margin: 0 !important; height: 30px !important; min-height: 0 !important; max-height: 30px; align-self: center !important; align-items: center; justify-content: center; box-sizing: border-box; }
 
 /* Santa hats (xmas): drawn in SVG by look-theme.js, on the top corners of the boxes */
-#look-hats { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; --sway: 0deg; }
+#look-hats { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; pointer-events: none; --sway: 0deg; }
 /* pivot on the brim, where the hat touches the box; the scroll spring (look-theme.js) swings it */
 #look-hats .look-hat { position: absolute; display: block; transform-origin: 40% 88%; transform: rotate(calc(-12deg + var(--sway) * var(--k, 1))); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
 #look-hats .look-hat.r { transform: scaleX(-1) rotate(calc(-12deg - var(--sway) * var(--k, 1))); }
