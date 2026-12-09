@@ -139,5 +139,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "bustacraft-hub": false
+    }
+  }
 }
