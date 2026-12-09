@@ -61,7 +61,7 @@
 
   var css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/look-theme.css?v=1";
+  css.href = "/look-theme.css?v=2";
   document.head.appendChild(css);
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
