@@ -340,3 +340,9 @@
     activeUser = user;
   });
 })();
+
+// Christmas gift card: "Accedi per riceverlo" opens the same sign-in as the Accedi key in the top bar.
+document.addEventListener("click", (event) => {
+  if (!event.target.closest("[data-gift-login]")) return;
+  document.getElementById("account-button")?.click();
+});

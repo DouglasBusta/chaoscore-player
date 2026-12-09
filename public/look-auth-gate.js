@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  if (window.__lookAuthGateLoaded) return; // loaded twice on a page = double gates and double redirects
+  window.__lookAuthGateLoaded = true;
 
   const SUPABASE_URL = "https://giixvsfwsguudrvvbmkj.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Ae2dmdo-KYyNxcVntZg_2Q_xkWq5Bzm";

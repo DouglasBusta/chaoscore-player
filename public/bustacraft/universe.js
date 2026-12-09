@@ -4,8 +4,10 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 const canvas = document.getElementById("universe");
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" }); }
+// skin "neon" (look-theme.js) draws the red LOOK APP universe instead of this one
+const classic = document.documentElement.dataset.skin !== "neon";
+let renderer = null;
+if (classic) try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power" }); }
 catch { renderer = null; }
 
 if (renderer) {

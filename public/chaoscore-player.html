@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/look-theme.js?v=1"></script>
   <title>#chaoscore — Douglas Busta</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#13070a" />
@@ -1078,7 +1079,7 @@ dialog {
 
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="/chaos-current-player-v2.css?v=2">
+  <link rel="stylesheet" href="/chaos-current-player-v2.css?v=3">
   <link rel="stylesheet" href="/chaos-cover-carousel-v2.css?v=6">
 
   <link rel="stylesheet" href="/look-shop-busta-card.css?v=7">
@@ -1161,8 +1162,7 @@ dialog {
         aria-label="Close panel"
         role="button"
         tabindex="0"
-        onclick="this.closest('dialog').close()"
-        onkeydown="if(event.key === 'Enter' || event.key === ' '){ event.preventDefault(); this.closest('dialog').close(); }">
+>
         <span class="modal-close-line line-a"></span>
         <span class="modal-close-line line-b"></span>
       </div>
@@ -1172,360 +1172,7 @@ dialog {
     </div>
   </dialog>
 
-  <script type="module">
-
-    const coverOptions = [
-      {
-            "label": "<★",
-            "src": "/chaoscore-cover.png"
-      },
-      {
-            "label": "★>",
-            "src": "/chaoscore-cover.png"
-      }
-];
-
-    const tracks = [
-      { title: "banale", file: "/audio-flac/01-banale.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "STAR II", file: "/audio-flac/02-star-ii.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "stella vera reale.wav", file: "/audio-flac/03-stella-vera-reale.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "so ki 6... ft. 39Redboy", file: "/audio-flac/04-so-ki-6-ft-39redboy.flac", credits: "Lyrics written by Douglas Busta and 39Redboy.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "sono triste e caco.", file: "/audio-flac/05-sono-triste-e-caco.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "blue hair", file: "/audio-flac/06-blue-hair.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "piccolo ME", file: "/audio-flac/07-piccolo-me.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "Patto d'Achille ft. Gador", file: "/audio-flac/08-patto-d-achille-ft-gador.flac", credits: "Lyrics written by Douglas Busta and Gador.\nProduced by Douglas Busta and Gador.\nMixed and mastered by Douglas Busta." },
-      { title: "Stop the EMOTIONS", file: "/audio-flac/09-stop-the-emotions.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "sensibileh! ft. Deffy", file: "/audio-flac/10-sensibileh-ft-deffy.flac", credits: "Lyrics written by Douglas Busta and Deffy.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "ma che ho fatto mo??...", file: "/audio-flac/11-ma-che-ho-fatto-mo.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "NO TIME!", file: "/audio-flac/12-no-time.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "GET OUT!", file: "/audio-flac/13-get-out.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "LOOK UP!", file: "/audio-flac/14-look-up.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." },
-      { title: "1 normale (Bonus Track)", file: "/audio-flac/15-1-normale-bonus-track.flac", credits: "Lyrics written by Douglas Busta.\nProduced by Douglas Busta.\nMixed and mastered by Douglas Busta." }
-    ];
-
-    const audio = document.getElementById("audio");
-    const tracksEl = document.getElementById("tracks");
-    const nowTitle = document.getElementById("now-title");
-    const play = document.getElementById("play");
-    const heroPlay = document.getElementById("hero-play");
-    const prev = document.getElementById("prev");
-    const next = document.getElementById("next");
-    const time = document.getElementById("time");
-    const wave = document.getElementById("wave");
-    const modal = document.getElementById("modal");
-    const modalTitle = document.getElementById("modal-title");
-    const modalText = document.getElementById("modal-text");
-    const modalClose = document.getElementById("modal-close");
-
-    let current = 0;
-
-
-    function applyCover(src) {
-      const finalSrc = src || coverOptions[0]?.src || "/chaoscore-cover.png";
-
-      document.querySelectorAll(".cover, .now img").forEach((img) => {
-        img.src = finalSrc;
-      });
-
-      localStorage.setItem("chaoscore-selected-cover", finalSrc);
-
-      document.querySelectorAll(".cover-option").forEach((button) => {
-        button.classList.toggle("active", button.dataset.src === finalSrc);
-      });
-    }
-
-    function renderCoverPicker() {
-      const picker = document.getElementById("cover-picker");
-      if (!picker) return;
-
-      picker.innerHTML = "";
-
-      coverOptions.forEach((cover, index) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "cover-option";
-        button.dataset.src = cover.src;
-        button.textContent = cover.label || `Cover ${index + 1}`;
-        button.addEventListener("click", () => applyCover(cover.src));
-        picker.appendChild(button);
-      });
-
-      const saved = localStorage.getItem("chaoscore-selected-cover");
-      applyCover(saved || coverOptions[0]?.src);
-    }
-
-    function fmt(seconds) {
-      if (!Number.isFinite(seconds)) return "0:00";
-      const m = Math.floor(seconds / 60);
-      const s = Math.floor(seconds % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function popup(title, text, isHtml = false) {
-      modalTitle.textContent = title;
-
-      if (isHtml) {
-        modalText.innerHTML = text;
-      } else {
-        modalText.textContent = text;
-      }
-
-      modal.showModal();
-    }
-
-    modalClose.addEventListener("click", () => modal.close());
-
-    function renderWave(progress = 0) {
-      const heights = [18,24,32,45,58,74,88,66,52,41,69,83,77,56,35,22,31,49,73,92,85,61,44,38,57,79,95,82,64,47,29,21,38,54,72,90,69,44,30,18];
-      wave.innerHTML = "";
-      heights.forEach((h, i) => {
-        const bar = document.createElement("span");
-        bar.className = "bar";
-        bar.style.setProperty("--h", h / 100);
-        if (i / heights.length <= progress) bar.classList.add("on");
-        wave.appendChild(bar);
-      });
-    }
-
-
-    /* CHAOSCORE PLAY COUNTER LOGIC */
-
-    const CHAOSCORE_VALID_PLAY_SECONDS = 30;
-
-    let chaosPlayRecorded = false;
-    let chaosListenedSeconds = 0;
-    let chaosLastAudioTime = 0;
-    let chaosRecordRunning = false;
-
-    function formatChaosPlayCount(value) {
-      return (Number(value) || 0).toLocaleString("it-IT");
-    }
-
-    async function waitForChaosSupabase() {
-      for (let i = 0; i < 30; i += 1) {
-        if (window.lookSupabase) return window.lookSupabase;
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-      return null;
-    }
-
-    async function loadChaoscorePlayCounts() {
-      const client = await waitForChaosSupabase();
-
-      if (!client) {
-        console.warn("Play counter: Supabase non disponibile");
-        return;
-      }
-
-      const { data, error } = await client.rpc(
-        "get_chaoscore_play_counts"
-      );
-
-      if (error) {
-        console.warn("Errore caricamento ascolti:", error);
-        return;
-      }
-
-      const rows = Array.isArray(data) ? data : [];
-
-      rows.forEach((row) => {
-        const counter = document.querySelector(
-          `.track-play-count[data-track-id="${row.track_id}"]`
-        );
-
-        if (counter) {
-          counter.textContent = formatChaosPlayCount(row.play_count);
-        }
-      });
-
-      const totalElement = document.getElementById("album-play-total");
-
-      if (totalElement) {
-        const total = rows.length
-          ? Number(rows[0].album_total) || 0
-          : 0;
-
-        totalElement.textContent =
-          `${formatChaosPlayCount(total)} ascolti totali`;
-      }
-    }
-
-    function resetChaosPlayTracking() {
-      chaosPlayRecorded = false;
-      chaosListenedSeconds = 0;
-      chaosLastAudioTime = Number(audio.currentTime) || 0;
-      chaosRecordRunning = false;
-    }
-
-    async function recordChaoscorePlay() {
-      if (chaosPlayRecorded || chaosRecordRunning) return;
-
-      const trackId = current + 1;
-
-      if (trackId < 1 || trackId > tracks.length) return;
-
-      chaosRecordRunning = true;
-
-      try {
-        const client = await waitForChaosSupabase();
-        if (!client) return;
-
-        const { data, error } = await client.rpc(
-          "record_chaoscore_play",
-          { p_track_id: trackId }
-        );
-
-        if (error) {
-          console.warn("Errore registrazione ascolto:", error);
-          return;
-        }
-
-        if (data === true) {
-          chaosPlayRecorded = true;
-          await loadChaoscorePlayCounts();
-        }
-      } finally {
-        chaosRecordRunning = false;
-      }
-    }
-
-    function trackChaosListeningTime() {
-      const currentTime = Number(audio.currentTime) || 0;
-
-      if (audio.paused || audio.seeking || chaosPlayRecorded) {
-        chaosLastAudioTime = currentTime;
-        return;
-      }
-
-      const delta = currentTime - chaosLastAudioTime;
-
-      if (delta > 0 && delta <= 2.5) {
-        chaosListenedSeconds += delta;
-      }
-
-      chaosLastAudioTime = currentTime;
-
-      if (chaosListenedSeconds >= CHAOSCORE_VALID_PLAY_SECONDS) {
-        recordChaoscorePlay();
-      }
-    }
-
-
-    function loadTrack(index, shouldPlay = false) {
-      current = index;
-      const track = tracks[current];
-      audio.src = track.file;
-      audio.load();
-      resetChaosPlayTracking();
-      nowTitle.textContent = track.title;
-
-      document.querySelectorAll(".track").forEach((el, i) => {
-        el.classList.toggle("active", i === current);
-      });
-
-      renderWave(0);
-    updateTrackPlayButtons();
-
-      if (shouldPlay) {
-        audio.play().catch(() => popup("Audio", "Riprova cliccando Play o cliccando la traccia."));
-      }
-    }
-
-    function renderTracks() {
-      tracksEl.innerHTML = "";
-
-      tracks.forEach((track, index) => {
-        const row = document.createElement("article");
-        row.className = "track";
-        if (index === current) row.classList.add("active");
-
-        row.innerHTML = `
-          <div class="num">${index + 1}</div>
-          <button class="play-small">▶</button>
-          <div class="track-main">
-            <div class="track-title"></div>
-            <div class="track-sub">Douglas Busta</div>
-          </div>
-          <span class="track-play-count" data-track-id="${index + 1}">0</span>
-          <button class="credit-link">credits</button>
-        `;
-
-        row.querySelector(".track-title").textContent = track.title;
-
-        row.addEventListener("click", () => loadTrack(index, true));
-
-        row.querySelector(".play-small").addEventListener("click", (event) => {
-          event.stopPropagation();
-          loadTrack(index, true);
-        });
-
-        row.querySelector(".credit-link").addEventListener("click", (event) => {
-          event.stopPropagation();
-          popup("Credits — " + track.title, track.credits);
-        });
-
-        tracksEl.appendChild(row);
-      });
-
-      loadChaoscorePlayCounts();
-    }
-
-    function togglePlay() {
-      if (!audio.src) loadTrack(current, false);
-
-      if (audio.paused) {
-        audio.play().catch(() => popup("Audio", "Riprova cliccando una traccia."));
-      } else {
-        audio.pause();
-      }
-    }
-
-    play.addEventListener("click", togglePlay);
-    heroPlay.addEventListener("click", togglePlay);
-
-    prev.addEventListener("click", () => {
-      const nextIndex = (current - 1 + tracks.length) % tracks.length;
-      loadTrack(nextIndex, true);
-    });
-
-    next.addEventListener("click", () => {
-      const nextIndex = (current + 1) % tracks.length;
-      loadTrack(nextIndex, true);
-    });
-
-    audio.addEventListener("play", () => {
-      play.textContent = "❚❚";
-      heroPlay.textContent = "❚❚";
-          updateTrackPlayButtons();
-    });
-
-    audio.addEventListener("pause", () => {
-      play.textContent = "▶";
-      heroPlay.textContent = "▶";
-          updateTrackPlayButtons();
-    });
-
-    audio.addEventListener("timeupdate", () => {
-      const progress = audio.duration ? audio.currentTime / audio.duration : 0;
-      renderWave(progress);
-      time.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
-      trackChaosListeningTime();
-    });
-
-    audio.addEventListener("ended", () => {
-      const nextIndex = (current + 1) % tracks.length;
-      loadTrack(nextIndex, true);
-    });
-
-    wave.addEventListener("click", (event) => {
-      if (!audio.duration) return;
-      const rect = wave.getBoundingClientRect();
-      const ratio = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
-      audio.currentTime = ratio * audio.duration;
-    });
-
-    document.getElementById("album-credits").addEventListener("click", () => {
-      popup("Credits", `
+  <template id="album-credits-template">
         <div class="credits-roll">
           <div class="credits-block">
             <div class="credits-role">Album</div>
@@ -1638,13 +1285,167 @@ dialog {
             <div class="credits-name">Douglas Busta</div>
           </div>
         </div>
-      `, true);
-    });
+      </template>
 
+  <script type="module" id="chaoscore-page">
+    /*
+      Page logic of the #chaoscore album: track list, credits, pop-ups, play counter.
+      The audio itself is played ONLY by /chaos-current-player-v2.js (one player, one <audio>):
+      this script never touches audio.src, so the two can no longer fight over the queue.
+    */
+    const IG = (handle) => `<a class="credits-feature-tag" href="https://instagram.com/${handle}" target="_blank" rel="noopener noreferrer">@${handle}</a>`;
+    const DB = "Douglas Busta";
+    const credits = (extra = {}) => ({
+      lyrics: extra.lyrics || [DB],
+      produced: extra.produced || [DB],
+      mixed: [DB]
+    });
+    const tracks = [
+      { title: "banale", credits: credits() },
+      { title: "STAR II", credits: credits() },
+      { title: "stella vera reale.wav", credits: credits() },
+      { title: "so ki 6... ft. 39Redboy", credits: credits({ lyrics: [DB, `39Redboy ${IG("39redboy")}`] }) },
+      { title: "sono triste e caco.", credits: credits() },
+      { title: "blue hair", credits: credits() },
+      { title: "piccolo ME", credits: credits() },
+      { title: "Patto d'Achille ft. Gador", credits: credits({ lyrics: [DB, `Gador ${IG("ohmygador")}`], produced: [DB, `Gador ${IG("ohmygador")}`] }) },
+      { title: "Stop the EMOTIONS", credits: credits() },
+      { title: "sensibileh! ft. Deffy", credits: credits({ lyrics: [DB, `Deffy ${IG("dd_deffy")}`] }) },
+      { title: "ma che ho fatto mo??...", credits: credits() },
+      { title: "NO TIME!", credits: credits() },
+      { title: "GET OUT!", credits: credits() },
+      { title: "LOOK UP!", credits: credits() },
+      { title: "1 normale (Bonus Track)", credits: credits() }
+    ];
+    const listed = window.CHAOSCORE_TRACKS || [];
+
+    const tracksEl = document.getElementById("tracks");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalText = document.getElementById("modal-text");
+    const audio = () => document.getElementById("audio");
+    const playerIndex = () => window.ChaosCurrentPlayerV2?.state?.index ?? 0;
+
+    function popup(title, body, isHtml = false) {
+      modalTitle.textContent = title;
+      if (isHtml) modalText.innerHTML = body; else modalText.textContent = body;
+      modal.classList.remove("modal-closing");
+      if (!modal.open) modal.showModal();
+    }
+    function closeModalPanel() {
+      if (!modal.open || modal.classList.contains("modal-closing")) return;
+      modal.classList.add("modal-closing");
+      setTimeout(() => { modal.close(); modal.classList.remove("modal-closing"); }, 180);
+    }
+    document.getElementById("modal-close").addEventListener("click", closeModalPanel);
+    modal.addEventListener("click", (event) => {
+      if (event.target.closest("#modal-close-circle") || event.target === modal) { event.preventDefault(); closeModalPanel(); }
+    });
+    modal.addEventListener("cancel", (event) => { event.preventDefault(); closeModalPanel(); });
+
+    function trackCreditsHtml(index) {
+      const track = tracks[index];
+      const who = (list) => list.join("<br>");
+      const block = (role, names) => `<div class="credits-block"><div class="credits-role">${role}</div><div class="credits-name">${who(names)}</div></div>`;
+      return `<div class="credits-roll">
+        ${block("Track " + (index + 1), ["#chaoscore"])}
+        ${block("Lyrics Written By", track.credits.lyrics)}
+        ${block("Produced and Composed By", track.credits.produced)}
+        ${block("Mixed and Mastered By", track.credits.mixed)}
+        ${block("Recorded By", [DB])}
+      </div>`;
+    }
+
+    function renderTracks() {
+      tracksEl.innerHTML = "";
+      tracks.forEach((track, index) => {
+        const row = document.createElement("article");
+        row.className = "track";
+        row.style.setProperty("--i", index);
+        row.innerHTML = `
+          <div class="num">${index + 1}</div>
+          <button class="play-small" type="button" aria-label="Play">▶</button>
+          <div class="track-main">
+            <div class="track-title"></div>
+            <div class="track-sub"></div>
+          </div>
+          <span class="track-play-count" data-track-id="${index + 1}">0</span>
+          <button class="credit-link" type="button">credits</button>`;
+        row.querySelector(".track-title").textContent = track.title;
+        row.querySelector(".track-sub").textContent = (listed[index]?.artists || [DB]).join(", ");
+        row.querySelector(".credit-link").addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          popup("Credits — " + track.title, trackCreditsHtml(index), true);
+        });
+        tracksEl.appendChild(row);
+      });
+    }
+
+    /* PLAY COUNTER: a play counts after 30 s really listened to, for the track the player is on. */
+    const VALID_SECONDS = 30;
+    let counted = false, listened = 0, lastTime = 0, sending = false, countedSrc = "";
+    const fmtCount = (value) => (Number(value) || 0).toLocaleString("it-IT");
+
+    async function supabaseClient() {
+      for (let i = 0; i < 40; i += 1) {
+        if (window.lookSupabase) return window.lookSupabase;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return null;
+    }
+    async function loadPlayCounts() {
+      const client = await supabaseClient();
+      if (!client) return;
+      const { data, error } = await client.rpc("get_chaoscore_play_counts");
+      if (error) { console.warn("Errore caricamento ascolti:", error); return; }
+      const rows = Array.isArray(data) ? data : [];
+      rows.forEach((row) => {
+        const counter = document.querySelector(`.track-play-count[data-track-id="${row.track_id}"]`);
+        if (counter) counter.textContent = fmtCount(row.play_count);
+      });
+      const total = document.getElementById("album-play-total");
+      if (total) total.textContent = `${fmtCount(rows.length ? Number(rows[0].album_total) || 0 : 0)} ascolti totali`;
+    }
+    async function recordPlay() {
+      if (counted || sending) return;
+      const trackId = playerIndex() + 1;
+      if (trackId < 1 || trackId > tracks.length) return;
+      sending = true;
+      try {
+        const client = await supabaseClient();
+        if (!client) return;
+        const { data, error } = await client.rpc("record_chaoscore_play", { p_track_id: trackId });
+        if (error) { console.warn("Errore registrazione ascolto:", error); return; }
+        if (data === true) { counted = true; await loadPlayCounts(); }
+      } finally { sending = false; }
+    }
+    function watchAudio() {
+      const el = audio();
+      if (!el || el.__chaosCounter) return;
+      el.__chaosCounter = true;
+      const reset = () => {
+        if (el.currentSrc === countedSrc && el.currentTime > 1) return;
+        countedSrc = el.currentSrc; counted = false; listened = 0; lastTime = el.currentTime || 0; sending = false;
+      };
+      el.addEventListener("loadstart", reset);
+      el.addEventListener("seeked", () => { lastTime = el.currentTime || 0; });
+      el.addEventListener("timeupdate", () => {
+        const now = el.currentTime || 0;
+        if (el.paused || el.seeking || counted) { lastTime = now; return; }
+        const delta = now - lastTime;
+        if (delta > 0 && delta <= 2.5) listened += delta;
+        lastTime = now;
+        if (listened >= VALID_SECONDS) recordPlay();
+      });
+    }
+
+    document.getElementById("album-credits").addEventListener("click", () => {
+      popup("Credits", document.getElementById("album-credits-template").innerHTML, true);
+    });
     document.getElementById("ios-download").addEventListener("click", () => {
       popup("Download iOS", "Su iPhone apri questo sito in Safari, tocca Condividi e poi “Aggiungi alla schermata Home”.");
     });
-
     document.getElementById("android-download").addEventListener("click", () => {
       popup("Download Android", "Su Android apri il menu di Chrome e scegli “Installa app” oppure “Aggiungi a schermata Home”.");
     });
@@ -1653,60 +1454,12 @@ dialog {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((reg) => reg.unregister())).catch(() => {});
     }
 
-    if ("caches" in window) {
-      caches.keys().then((keys) => keys.forEach((key) => caches.delete(key))).catch(() => {});
-    }
-
-    renderCoverPicker();
     renderTracks();
-    renderWave(0);
-    loadTrack(0, false);
-
-
-    // Real circle modal close
-    function closeModalPanel() {
-      if (!modal || !modal.open) return;
-
-      modal.classList.add("modal-closing");
-
-      window.setTimeout(() => {
-        modal.close();
-        modal.classList.remove("modal-closing");
-      }, 160);
-    }
-
-    document.addEventListener("click", (event) => {
-      const closeCircle = event.target.closest("#modal-close-circle");
-      if (!closeCircle) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-
-      closeModalPanel();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-
-      const closeCircle = event.target.closest("#modal-close-circle");
-      if (!closeCircle) return;
-
-      event.preventDefault();
-      closeModalPanel();
-    });
-
+    loadPlayCounts();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchAudio, { once: true });
+    else watchAudio();
+    setTimeout(watchAudio, 0);
   </script>
-
-
-
-
-<script id="chaoscore-old-inline-player-disabled">
-  /*
-    Disabled old inline Chaoscore player.
-    The active player is /chaos-current-player-v2.js.
-    Keeping this disabled prevents double click/timeupdate/ended handlers.
-  */
-</script>
 
 
   <script id="chaoscore-access-guard">
@@ -1821,7 +1574,7 @@ dialog {
     });
   </script>
   <script src="/chaoscore-v2/chaoscore-tracks.js?v=3"></script>
-  <script src="/chaos-current-player-v2.js?v=6"></script>
+  <script src="/chaos-current-player-v2.js?v=7"></script>
   <script src="/chaos-cover-carousel-v2.js?v=10"></script>
 
   <script src="/look-shop-busta-card.js?v=8"></script>

@@ -185,7 +185,10 @@ body.chaos-current-player-v2-ready section.player {
 
 .chaos-current-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
   border-radius: inherit;
   background: rgba(231,224,210,0.92);
 }
@@ -376,4 +379,31 @@ body.look-app-global-view-open section.player {
 /* Spazio per non coprire contenuti bassi della vista. */
 body.look-app-global-view-open {
   padding-bottom: 126px;
+}
+
+/* Smooth opening: the big player slides up, the mini bar fades in, the pop-up grows in. */
+#chaos-current-player[data-expanded="true"] .chaos-current-mega {
+  animation: chaosMegaIn 320ms cubic-bezier(.2, .85, .25, 1) both;
+}
+#chaos-current-player[data-expanded="false"] .chaos-current-mini {
+  animation: chaosMiniIn 240ms ease-out both;
+}
+dialog#modal[open]:not(.modal-closing) {
+  animation: chaosModalIn 240ms cubic-bezier(.2, .85, .25, 1) both;
+}
+dialog#modal[open]::backdrop {
+  animation: chaosFade 240ms ease-out both;
+}
+#tracks .track {
+  animation: chaosRowIn 420ms cubic-bezier(.2, .85, .25, 1) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+@keyframes chaosMegaIn { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes chaosMiniIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes chaosModalIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes chaosFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chaosRowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #chaos-current-player .chaos-current-mega, #chaos-current-player .chaos-current-mini,
+  dialog#modal[open], dialog#modal[open]::backdrop, #tracks .track { animation: none !important; }
 }

@@ -474,13 +474,13 @@
     const artist = displayArtists(track);
     const current = audio.currentTime || 0;
     const duration = effectiveDuration();
-    const pct = duration ? Math.min(100, Math.max(0, (current / duration) * 100)) : 0;
 
     player.dataset.expanded = String(state.expanded);
 
     $all("[data-title]", player).forEach((el) => el.textContent = title);
     $all("[data-artist]", player).forEach((el) => el.textContent = artist);
 
+    state.cover = findCover() || state.cover;
     $all("[data-cover]", player).forEach((el) => {
       if (state.cover && el.src !== state.cover) el.src = state.cover;
     });
@@ -490,12 +490,7 @@
       el.setAttribute("aria-label", audio.paused ? "Play" : "Pause");
     });
 
-    $all("[data-fill]", player).forEach((el) => {
-      el.style.width = `${pct}%`;
-    });
-
-    $all("[data-current]", player).forEach((el) => el.textContent = fmt(current));
-    $all("[data-duration]", player).forEach((el) => el.textContent = fmt(duration));
+    drawProgress(current, duration);
 
     $all("[data-volume]", player).forEach((el) => {
       if (document.activeElement !== el) el.value = String(audio.volume);
@@ -508,6 +503,24 @@
     $all("[data-mute]", player).forEach((el) => {
       el.textContent = audio.muted ? "UNMUTE" : "MUTE";
     });
+  }
+
+  let progressFrame = 0;
+  function drawProgress(current, duration) {
+    const pct = duration ? Math.min(1, Math.max(0, current / duration)) : 0;
+    $all("[data-fill]", player).forEach((el) => { el.style.transform = `scaleX(${pct})`; });
+    const now = fmt(current), total = fmt(duration);
+    $all("[data-current]", player).forEach((el) => { if (el.textContent !== now) el.textContent = now; });
+    $all("[data-duration]", player).forEach((el) => { if (el.textContent !== total) el.textContent = total; });
+  }
+  function progressLoop() {
+    progressFrame = 0;
+    if (!audio || !player || audio.paused || document.hidden) return;
+    drawProgress(audio.currentTime || 0, effectiveDuration());
+    progressFrame = requestAnimationFrame(progressLoop);
+  }
+  function startProgressLoop() {
+    if (!progressFrame) progressFrame = requestAnimationFrame(progressLoop);
   }
 
   function getLegacyTrackRows() {
@@ -567,6 +580,7 @@
   }
 
   function handleLegacyPlayClick(event) {
+    if (event.target.closest(".credit-link, .track a, .track-play-count")) return false;
     const legacyControl = event.target.closest(".play-small, #hero-play, #play, #prev, #next, #tracks .track, .tracks .track");
 
     if (!legacyControl) return false;
@@ -596,7 +610,7 @@
     if (legacyControl.id === "hero-play" || legacyControl.id === "play") {
       const actuallyPlaying = Boolean(audio && !audio.paused && !audio.ended);
 
-      if (actuallyPlaying || state.isPlaying) {
+      if (actuallyPlaying) {
         pause();
       } else {
         play();
@@ -613,7 +627,7 @@
     const sameTrack = index === state.index;
     const actuallyPlaying = Boolean(audio && !audio.paused && !audio.ended);
 
-    if (sameTrack && (actuallyPlaying || state.isPlaying)) {
+    if (sameTrack && actuallyPlaying) {
       pause();
     } else if (sameTrack) {
       play();
@@ -720,6 +734,8 @@ document.addEventListener("click", function (event) {
 
     if (audio) {
       audio.addEventListener("play", render);
+      audio.addEventListener("playing", startProgressLoop);
+      document.addEventListener("visibilitychange", startProgressLoop);
       audio.addEventListener("pause", render);
       audio.addEventListener("timeupdate", render);
       audio.addEventListener("durationchange", render);
