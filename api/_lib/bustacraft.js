@@ -21,6 +21,7 @@ export const CATALOG = [
   { id: "bustop",    name: "BustaCraft Tape BuStop",was: 1999, price: 1499, kind: "Tape stop" },
   { id: "tremulo",   name: "BustaCraft Tremulo",    was: 1999, price: 1499, kind: "Tremolo" },
   { id: "kickbuster",name: "BustaCraft KickBuster", was: 1499, price: 670,  kind: "Kick pump / ducker" },
+  { id: "uayyay",    name: "BustaCraft UaYYaY",     was: 1999, price: 1499, kind: "Talking bass filter" },
   { id: "total",     name: "BustaCraft Total Bundle", was: 8999, price: 4999, kind: "Every plugin" },
   // free for every account, installed from Busta Hub: vocals + beat only, 320 kbps MP3
   { id: "voiceless-demo", name: "BustaCraft Voiceless Demo", was: 0, price: 0, kind: "Free demo", free: true }

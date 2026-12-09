@@ -174,6 +174,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "uayyay-mac-arm64",
+  "product": "uayyay",
+  "name": "BustaCraft - UaYYaY",
+  "platform": "mac-arm64",
+  "kind": "plugin",
+  "version": "2026.12.10",
+  "size": 34032550,
+  "sha256": "b40a30524d521ab3d988db6e8a95c99c3761b838535d38fed8dec0551daa6260",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.10-uayyay-mac-arm64.zip"
+  ]
+ },
+ {
   "id": "tremulo-mac-arm64",
   "product": "tremulo",
   "name": "BustaCraft - Tremulo",
@@ -440,6 +459,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "uayyay-mac-x64",
+  "product": "uayyay",
+  "name": "BustaCraft - UaYYaY",
+  "platform": "mac-x64",
+  "kind": "plugin",
+  "version": "2026.12.10",
+  "size": 35027954,
+  "sha256": "b21904ded91bd084235ffa3743f0c9d9f04205caf40c4be9bc6e27de727826f7",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.10-uayyay-mac-x64.zip"
+  ]
+ },
+ {
   "id": "tremulo-mac-x64",
   "product": "tremulo",
   "name": "BustaCraft - Tremulo",
@@ -697,6 +735,24 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "uayyay-win-x64",
+  "product": "uayyay",
+  "name": "BustaCraft - UaYYaY",
+  "platform": "win-x64",
+  "kind": "plugin",
+  "version": "2026.12.10",
+  "size": 23922826,
+  "sha256": "ae3b1dfed6b92f547e98769d630963db66aeb243c596b33e806737efc40c5dae",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.10-uayyay-win-x64.zip"
+  ]
+ },
+ {
   "id": "tremulo-win-x64",
   "product": "tremulo",
   "name": "BustaCraft - Tremulo",
@@ -946,6 +1002,24 @@ export const PACKAGES = [
   "requiresSeparateRuntime": false,
   "assets": [
    "bustacraft-2026.12.09-kickbuster-linux-x64.zip"
+  ]
+ },
+ {
+  "id": "uayyay-linux-x64",
+  "product": "uayyay",
+  "name": "BustaCraft - UaYYaY",
+  "platform": "linux-x64",
+  "kind": "plugin",
+  "version": "2026.12.10",
+  "size": 24089165,
+  "sha256": "5f3163fc2e9e4f4895126b7f6b3abe41ee2418327704ad9ebfd27ba6a3cfb6f9",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.10-uayyay-linux-x64.zip"
   ]
  },
  {
