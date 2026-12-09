@@ -85,7 +85,9 @@ if (renderer) {
   const updateScroll = () => { scroll = Math.max(0, Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))); };
   addEventListener("scroll", updateScroll, { passive: true });
 
-  const schedule = () => { if (raf === null && !document.hidden && !lost) raf = requestAnimationFrame(frame); };
+  const covered = () => document.documentElement.classList.contains("look-frame-open"); // another page is over this one
+  const schedule = () => { if (raf === null && !document.hidden && !lost && !covered()) raf = requestAnimationFrame(frame); };
+  addEventListener("look-frame-change", () => { previous = performance.now(); schedule(); });
   const suspend = () => { if (raf !== null) cancelAnimationFrame(raf); raf = null; };
   const resize = () => {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), ratio = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);

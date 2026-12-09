@@ -50,6 +50,7 @@
 
   var framed = false;
   try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed && window.name === "look-frame") framed = false; // a site page shown over the floating player: a normal page
 
   root.dataset.skin = skin;
   root.dataset.page = page;
@@ -100,7 +101,7 @@
     if (skin !== "neon" || framed) return;
     var s = document.createElement("script");
     s.type = "module";
-    s.src = "/look-universe.js?v=1";
+    s.src = "/look-universe.js?v=2";
     document.head.appendChild(s);
   }
 
@@ -181,8 +182,9 @@
         g.globalAlpha = f.a;
         g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fillStyle = "#fff"; g.fill();
       }
-      if (!document.hidden) raf = requestAnimationFrame(frame);
+      if (!document.hidden && !root.classList.contains("look-frame-open")) raf = requestAnimationFrame(frame);
     }
+    addEventListener("look-frame-change", function () { if (!raf && !root.classList.contains("look-frame-open")) { last = performance.now(); raf = requestAnimationFrame(frame); } });
     document.addEventListener("visibilitychange", function () { if (!document.hidden && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
     addEventListener("resize", size);
     size();

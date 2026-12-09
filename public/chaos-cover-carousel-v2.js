@@ -97,6 +97,7 @@
     });
 
     localStorage.setItem("chaoscore-selected-cover", nextSrc);
+    try { var lp = (window.top && window.top.LookPlayer) || window.LookPlayer; if (lp) lp.refreshCover(); } catch (e) { if (window.LookPlayer) window.LookPlayer.refreshCover(); }
 
     console.log("[chaos cover] cambiata cover:", nextSrc);
   }
