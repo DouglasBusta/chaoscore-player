@@ -25,7 +25,9 @@
 
   let catalog = [];
   const money = (cents) => (cents / 100).toFixed(2).replace(".", ",") + " €";
-  const priceHtml = (p) => `<span class="was">${money(p.was)}</span><span class="now">${money(p.price)}</span><span class="off">-${Math.round(100 - (p.price * 100) / p.was)}%</span>`;
+  const priceHtml = (p) => p.price < p.was
+    ? `<span class="was">${money(p.was)}</span><span class="now">${money(p.price)}</span><span class="off">-${Math.round(100 - (p.price * 100) / p.was)}%</span>`
+    : `<span class="now">${money(p.price)}</span>`; // sale over: one price only
   function escapeHtml(value) {
     return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   }

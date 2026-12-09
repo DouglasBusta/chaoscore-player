@@ -15,8 +15,9 @@
   "use strict";
   if (window.__lookTheme) return;
 
-  var DEFAULT_SKIN = "neon";
-  var XMAS = { from: [12, 1], to: [1, 6] }; // [month, day], both included
+  var NEON_UNTIL = new Date(2027, 0, 8, 0, 0, 0); // 8 January 2027 at midnight: the classic look comes back by itself
+  var DEFAULT_SKIN = new Date() < NEON_UNTIL ? "neon" : "classic";
+  var XMAS = { from: [12, 1], to: [1, 7] }; // [month, day], both included: discounts end on 8 January at 00:00
   var MAX_OFF = "-55%"; // biggest BustaCraft discount (KickBuster 14,99 -> 6,70); keep in line with api/_lib/bustacraft.js
 
   var root = document.documentElement;
@@ -57,12 +58,14 @@
   root.dataset.season = season;
   if (framed) root.dataset.framed = "1";
 
-  window.__lookTheme = { skin: skin, season: season, page: page, maxOff: MAX_OFF };
-  if (skin === "classic" && season === "off") return;
+  var now0 = new Date();
+  var saleEnd = new Date(now0.getMonth() === 0 ? now0.getFullYear() : now0.getFullYear() + 1, 0, 8, 0, 0, 0); // next 8 January 00:00
+  window.__lookTheme = { skin: skin, season: season, page: page, maxOff: MAX_OFF, saleEnd: saleEnd };
+  // both skins get the same rules (Home button, bottom bar on phones, player); only the look changes
 
   var css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/look-theme.css?v=5";
+  css.href = "/look-theme.css?v=6";
   document.head.appendChild(css);
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,7 +121,7 @@
     if (skin !== "neon" || framed) return;
     var s = document.createElement("script");
     s.type = "module";
-    s.src = "/look-universe.js?v=2";
+    s.src = "/look-universe.js?v=3";
     document.head.appendChild(s);
   }
 
@@ -141,6 +144,7 @@
         "<span class=\"look-xmas-tag\">SALDI DI NATALE</span>" +
         "<span class=\"look-xmas-text\">Sconti delle vacanze di Natale su tutti i plugin BustaCraft: <b>fino al " + MAX_OFF + "</b>" +
         "<span class=\"look-xmas-sep\"> · </span><span class=\"look-xmas-gift\">Regalo di Natale: <b>Voiceless Demo GRATIS!</b></span></span>" +
+        "<span class=\"look-xmas-count\" aria-label=\"Tempo alla fine degli sconti\"><small>Finiscono tra</small><b data-cd=\"d\">0</b><i>g</i><b data-cd=\"h\">00</b><i>h</i><b data-cd=\"m\">00</b><i>m</i><b data-cd=\"s\">00</b><i>s</i></span>" +
         "<span class=\"look-xmas-actions\">" +
           "<a class=\"look-xmas-btn\" href=\"" + (onPlugins ? "#plugins" : "/bustacraft/#plugins") + "\">Vedi gli sconti</a>" +
           "<a class=\"look-xmas-btn gift\" href=\"" + (onPlugins ? "#regalo" : "/bustacraft/#regalo") + "\">Prendi il regalo</a>" +
@@ -148,6 +152,15 @@
         "<button class=\"look-xmas-close\" type=\"button\" aria-label=\"Chiudi il banner\"></button>" +
       "</div>";
     document.body.insertBefore(b, document.body.firstChild);
+    var cd = {}; ["d", "h", "m", "s"].forEach(function (k) { cd[k] = b.querySelector("[data-cd=" + k + "]"); });
+    var two = function (n) { return (n < 10 ? "0" : "") + n; };
+    (function tick() {
+      var left = Math.max(0, saleEnd - Date.now()), sec = Math.floor(left / 1000);
+      var v = { d: Math.floor(sec / 86400), h: two(Math.floor(sec / 3600) % 24), m: two(Math.floor(sec / 60) % 60), s: two(sec % 60) };
+      for (var k in v) if (cd[k].textContent !== String(v[k])) { cd[k].textContent = v[k]; cd[k].classList.remove("flip"); void cd[k].offsetWidth; cd[k].classList.add("flip"); }
+      if (left <= 0) { location.reload(); return; } // 8 January 00:00: discounts and Christmas look go away
+      setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+    })();
     b.querySelector(".look-xmas-close").addEventListener("click", function () {
       try { sessionStorage.setItem("look-xmas-banner", "closed"); } catch (e) {}
       b.classList.add("bye");
@@ -224,43 +237,131 @@
       layer.setAttribute("aria-hidden", "true");
       document.body.appendChild(layer);
     }
-    var sel = ".look-glass, .hero-plate, [data-page=bustacraft] .window, [data-page=bustacraft] .card, [data-page=bustacraft] .detail";
+    var sel = ".look-glass, .look-solid, .look-solid-red, .hero-plate, [data-page=bustacraft] .window, [data-page=bustacraft] .card, [data-page=bustacraft] .detail";
+    var sx = scrollX, sy = scrollY, W = document.documentElement.clientWidth;
     var boxes = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) {
-      if (el.closest("#look-xmas-banner, #look-player, dialog, #look-hats")) return false;
+      if (el.closest("#look-xmas-banner, #look-player, dialog, #look-hats, header, nav, .topbar, #look-dock, .look-auth-gate, #look-home")) return false;
+      if (/^(HEADER|NAV|INPUT|BUTTON)$/.test(el.tagName)) return false;
       var a = el.parentElement && el.parentElement.closest(sel);
       if (a) return false; // only the outer box gets a hat
       var r = el.getBoundingClientRect();
-      if (r.width < 140 || r.height < 60) return false;
-      for (var n = el; n && n !== document.body; n = n.parentElement) { var pos = getComputedStyle(n).position; if (pos === "fixed" || pos === "sticky") return false; }
-      return getComputedStyle(el).visibility !== "hidden";
-    }).slice(0, 48);
-    var html = "", sx = scrollX, sy = scrollY;
+      if (r.width < 160 || r.height < 70 || r.top + sy < 90) return false; // never on the bar at the top of the site
+      for (var n = el; n && n !== document.body; n = n.parentElement) {
+        var cs = getComputedStyle(n);
+        if (cs.position === "fixed" || cs.position === "sticky" || cs.visibility === "hidden" || cs.display === "none") return false;
+      }
+      return true;
+    }).slice(0, 40);
+    // where the words are: a hat must not cover text, buttons or pictures
+    var busy = [];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (t) {
+      return t.nodeValue.trim() && t.parentElement && !t.parentElement.closest("#look-hats, #look-player, #look-xmas-banner, script, style, #look-dock") ? 1 : 2;
+    } });
+    var range = document.createRange(), t;
+    while ((t = walker.nextNode()) && busy.length < 3000) {
+      range.selectNodeContents(t);
+      var rs = range.getClientRects();
+      for (var j = 0; j < rs.length; j++) if (rs[j].width && rs[j].height) busy.push({ l: rs[j].left + sx, t: rs[j].top + sy, r: rs[j].right + sx, b: rs[j].bottom + sy });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("img, button, input, select, .key, svg"), function (el) {
+      if (el.closest("#look-hats, #look-player, #look-xmas-banner, #look-dock")) return;
+      var r = el.getBoundingClientRect(); if (r.width && r.height) busy.push({ l: r.left + sx, t: r.top + sy, r: r.right + sx, b: r.bottom + sy });
+    });
+    // fixed and sticky bars (top bar of the site): hats stay out of their zone at the top of the page
+    var placed = [];
+    var hits = function (q) {
+      for (var i = 0; i < busy.length; i++) { var o = busy[i]; if (q.l < o.r && q.r > o.l && q.t < o.b && q.b > o.t) return true; }
+      for (var k = 0; k < placed.length; k++) { var h = placed[k]; if (q.l < h.r && q.r > h.l && q.t < h.b && q.b > h.t) return true; }
+      return false;
+    };
+    var html = "";
     boxes.forEach(function (el, i) {
-      var r = el.getBoundingClientRect(), right = false;
-      var size = Math.max(34, Math.min(58, r.width * .09));
-      var x = right ? r.right + sx - size * .78 : r.left + sx - size * .22;
-      var y = r.top + sy - size * .62;
-      html += '<i class="look-hat' + (right ? " r" : "") + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + size.toFixed(1) + "px;--d:" + (i * .37 % 2).toFixed(2) + 's">' + HAT + "</i>";
+      var r = el.getBoundingClientRect();
+      var size = Math.max(32, Math.min(54, r.width * .085));
+      var h = size * .9; // the drawing is 64 x 58
+      // brim resting on the top edge, a little sunk like soft cloth; left corner first, then the right one
+      var tries = [{ x: r.left + sx - size * .12, side: "" }, { x: r.right + sx - size * .88, side: " r" }];
+      for (var k = 0; k < tries.length; k++) {
+        var x = tries[k].x, y = r.top + sy - h * .74;
+        var q = { l: x + 3, t: y + 3, r: x + size - 3, b: y + h - 2 };
+        if (x < 4 || x + size > W - 4) continue; // never cut by the edge of the screen
+        if (hits(q)) continue;
+        placed.push(q);
+        html += '<i class="look-hat' + tries[k].side + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + size.toFixed(1) + "px;--k:" + (.7 + (i % 5) * .12).toFixed(2) + '">' + HAT + "</i>";
+        break;
+      }
     });
     if (layer.__html !== html) { layer.innerHTML = html; layer.__html = html; }
   }
+  // physics: scrolling pushes the hats, a damped spring brings them back (they lag, swing past and settle)
+  var sway = { a: 0, v: 0, last: 0, raf: 0, t: 0 };
+  function swayStep(now) {
+    sway.raf = 0;
+    var dt = sway.t ? Math.min(.05, (now - sway.t) / 1000) : .016; sway.t = now;
+    var dy = scrollY - sway.last; sway.last = scrollY;
+    sway.v += -dy * .9;                         // the page moves, the hat stays behind for a moment
+    sway.v += (-60 * sway.a - 5 * sway.v) * dt; // spring + air
+    sway.a = Math.max(-18, Math.min(18, sway.a + sway.v * dt));
+    var layer = document.getElementById("look-hats");
+    if (layer) layer.style.setProperty("--sway", sway.a.toFixed(2) + "deg");
+    if (Math.abs(sway.a) > .05 || Math.abs(sway.v) > .05 || dy) sway.raf = requestAnimationFrame(swayStep);
+    else sway.t = 0;
+  }
+  function swayStart() { if (!sway.raf && !reduced && season === "xmas") { if (!sway.t) sway.last = scrollY; sway.raf = requestAnimationFrame(swayStep); } }
+  addEventListener("scroll", swayStart, { passive: true });
+
   var hatTimer = 0;
   function hatsSoon() { clearTimeout(hatTimer); hatTimer = setTimeout(hats, 160); }
 
-  /* ---------------------------------------------------------------- a way back home (Busta Files) from every page */
+  /* ---------------------------------------------------------------- Home button on every page (replaces "Back to Busta Files") */
+  var HOME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.2h4.4v-5.4h3.2v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
   function homeButton() {
-    if (framed || page === "busta-files" && path === "/") return;
+    if (framed || path === "/") return;
     if (document.getElementById("look-home")) return;
     var nav = document.querySelector("[data-page=bustacraft] .topbar nav");
     var a = document.createElement("a");
     a.id = "look-home";
     a.href = "/";
-    a.setAttribute("aria-label", "Torna alla home di LOOK APP");
-    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.2h4.4v-5.4h3.2v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Home</span>';
+    a.setAttribute("aria-label", "Home di LOOK APP");
+    a.innerHTML = HOME_ICON + "<span>Home</span>";
     if (nav) { a.className = "key small look-home-key"; nav.insertBefore(a, nav.firstChild); return; }
-    if (document.querySelector(".look-unified-back, .chaoscore-back-to-files, a.back-link[href=\"/\"]")) return; // those already go home
     a.className = "look-home-pill";
     document.body.appendChild(a);
+  }
+
+  /* ---------------------------------------------------------------- phone: bottom bar like an app (Player · Home · Shop) */
+  var DOCK = {
+    player: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 3.4a8.6 8.6 0 0 1 8.6 8.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    merch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 6.5 5.6 10 7.5 9v11h9V9l1.9 1L20 6.5 16 4a4 4 0 0 1-8 0z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+    nerd: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="15.5" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9.6V8M15.5 9.6V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  };
+  function dock() {
+    if (framed || document.getElementById("look-dock")) return;
+    var here = page === "chaoscore" ? "player" : (page === "shop" || page === "bustacraft") ? "shop" : path === "/" ? "home" : "";
+    var d = document.createElement("nav");
+    d.id = "look-dock";
+    d.className = "look-no-glass";
+    d.setAttribute("aria-label", "Pagine di LOOK APP");
+    d.innerHTML =
+      '<div class="look-dock-menu" role="menu" aria-label="Scegli lo shop">' +
+        '<a role="menuitem" href="/shop">' + DOCK.merch + '<span><b>Shop merch</b><small>Tag NFC, sticker, bundle</small></span></a>' +
+        '<a role="menuitem" href="/bustacraft/">' + DOCK.nerd + '<span><b>Shop per nerds</b><small>Plugin BustaCraft</small></span></a>' +
+      "</div>" +
+      '<button type="button" data-dock="player"' + (here === "player" ? ' class="on"' : "") + ">" + DOCK.player + "<span>Player</span></button>" +
+      '<a href="/" data-dock="home"' + (here === "home" ? ' class="on"' : "") + ">" + HOME_ICON + "<span>Home</span></a>" +
+      '<button type="button" data-dock="shop" aria-haspopup="true" aria-expanded="false"' + (here === "shop" ? ' class="on"' : "") + ">" + DOCK.shop + "<span>Shop</span></button>";
+    document.body.appendChild(d);
+    root.classList.add("look-dock-on");
+    var shopBtn = d.querySelector("[data-dock=shop]");
+    function setMenu(on) { d.classList.toggle("menu-open", on); shopBtn.setAttribute("aria-expanded", on ? "true" : "false"); }
+    shopBtn.addEventListener("click", function (e) { e.stopPropagation(); setMenu(!d.classList.contains("menu-open")); });
+    document.addEventListener("click", function (e) { if (!d.contains(e.target)) setMenu(false); });
+    d.querySelector("[data-dock=player]").addEventListener("click", function () {
+      var lp = null;
+      try { lp = (window.top && window.top.LookPlayer) || window.LookPlayer; } catch (e) { lp = window.LookPlayer; }
+      if (lp) lp.expand(); else location.href = "/chaoscore/player";
+    });
   }
 
   function ready() {
@@ -271,7 +372,7 @@
     glassify();
     solidify();
     homeButton();
-    setTimeout(homeButton, 1200); // pages whose back button comes from the login gate
+    dock();
     if (season === "xmas" && !framed) {
       setTimeout(hats, 250);
       [900, 1800, 3200].forEach(function (t) { setTimeout(hats, t); }); // boxes that slide in at load

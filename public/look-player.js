@@ -91,7 +91,7 @@
   function boot() {
     if (!document.querySelector('link[href^="/look-player.css"]')) {
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "/look-player.css?v=5";
+      css.rel = "stylesheet"; css.href = "/look-player.css?v=7";
       document.head.appendChild(css);
     }
     var audio = new Audio();
@@ -100,7 +100,6 @@
     var state = { index: 0, expanded: false };
     var listeners = [];
     var started = false; // true once the user played something in this page: then links open in the frame
-    var pos = saved.pos || null; // { x, y } of the mini card, in px from left/top
     var frameEl = null; // #look-frame while another page is shown over this one
 
     /* ---------------------------------------------------------------- markup */
@@ -124,8 +123,9 @@
         '<div class="lp-bg"><img data-lp-cover alt=""></div>' +
         '<div class="lp-scroll">' +
           '<header class="lp-head"><button type="button" data-lp="collapse" aria-label="Riduci il player">' + ICON.down + '</button>' +
-            '<div><small>IN RIPRODUZIONE DA</small><b data-lp-album></b></div><span class="lp-grip" aria-hidden="true"></span></header>' +
-          '<div class="lp-art"><img class="lp-big-cover" data-lp-cover alt=""></div>' +
+            '<div><small>IN RIPRODUZIONE DA</small><b data-lp-album></b></div>' +
+            '<button type="button" class="lp-size" data-lp="size" aria-label="Ingrandisci o riduci">' + ICON.expand + '</button><span class="lp-grip" aria-hidden="true"></span></header>' +
+          '<div class="lp-main"><div class="lp-art"><img class="lp-big-cover" data-lp-cover alt=""></div><div class="lp-now">' +
           '<div class="lp-info"><div><h2 data-lp-title></h2><p data-lp-artists></p></div></div>' +
           '<div class="lp-seek" data-lp-seek><div class="lp-track"><i data-lp-fill></i><b data-lp-knob></b></div>' +
             '<div class="lp-times"><span data-lp-now>0:00</span><span data-lp-dur>0:00</span></div></div>' +
@@ -135,11 +135,11 @@
             '<button type="button" data-lp="next" aria-label="Successiva">' + ICON.next + "</button>" +
           "</div>" +
           '<div class="lp-vol"><button type="button" data-lp="mute" aria-label="Muto">' + ICON.vol0 + '</button>' +
-            '<input type="range" min="0" max="1" step="0.01" data-lp-volume aria-label="Volume">' + '<span aria-hidden="true">' + ICON.vol + "</span></div>" +
+            '<input type="range" min="0" max="1" step="0.01" data-lp-volume aria-label="Volume">' + '<span aria-hidden="true">' + ICON.vol + "</span></div></div></div><div class=\"lp-side\">" +
           '<div class="lp-card"><h3>Riconoscimenti</h3><div data-lp-credits></div></div>' +
           '<div class="lp-card"><h3>Prossime tracce</h3><ol class="lp-queue" data-lp-queue></ol></div>' +
           '<a class="lp-album-link" data-lp-albumlink href="/chaoscore/player">Apri l\'album #chaoscore</a>' +
-        "</div>" +
+        "</div></div>" +
       "</section>";
     root.appendChild(audio);
     document.body.appendChild(root);
@@ -163,7 +163,7 @@
       var now = Date.now();
       if (!force && now - lastSave < 1500) return;
       lastSave = now;
-      store.set({ index: state.index, time: audio.currentTime || 0, volume: audio.volume, muted: audio.muted, pos: pos, ts: now });
+      store.set({ index: state.index, time: audio.currentTime || 0, volume: audio.volume, muted: audio.muted, ts: now });
     }
 
     function renderTrack() {
@@ -343,6 +343,7 @@
       else if (what === "expand") setExpanded(true);
       else if (what === "collapse") setExpanded(false);
       else if (what === "mute") audio.muted = !audio.muted;
+      else if (what === "size") resize(size === "big" ? "mid" : "big");
     });
     root.querySelector("[data-lp-volume]").addEventListener("input", function (e) {
       audio.volume = +e.target.value; audio.muted = +e.target.value === 0; renderVolume();
@@ -371,102 +372,195 @@
       seekEl.parentNode.addEventListener("pointercancel", up);
     });
 
-    /* ---------------------------------------------------------------- mini card: drag to move, drag up = full screen */
+    /* ---------------------------------------------------------------- mini card: at the bottom, slides left/right; pull it up = it inflates */
     var dragMoved = false;
     var M = 12;
-    function clampPos(p) {
-      var w = mini.offsetWidth, h = mini.offsetHeight;
-      return { x: Math.max(M, Math.min(innerWidth - w - M, p.x)), y: Math.max(M, Math.min(innerHeight - h - M, p.y)) };
-    }
-    function defaultPos() {
-      var w = mini.offsetWidth, h = mini.offsetHeight;
-      return { x: (innerWidth - w) / 2, y: innerHeight - h - Math.max(14, 14) };
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;left:0;bottom:0;width:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+    root.appendChild(probe);
+    function phone() { return innerWidth < 760; }
+    function dockSpace() { return phone() ? 66 + (probe.offsetHeight || 0) : (probe.offsetHeight || 0); } // phones have the bottom bar
+    function miniY() { return innerHeight - mini.offsetHeight - dockSpace() - 12; }
+    var miniX = null; // only for this page: on another page the card is back in the middle
+    function clampX(x) { return Math.max(M, Math.min(innerWidth - mini.offsetWidth - M, x)); }
+    function miniRect() {
+      var x = clampX(miniX == null ? (innerWidth - mini.offsetWidth) / 2 : miniX);
+      return { x: x, y: miniY(), w: mini.offsetWidth, h: mini.offsetHeight };
     }
     function place(animate) {
-      var p = clampPos(pos || defaultPos());
+      var r = miniRect();
       mini.classList.toggle("lp-glide", !!animate && !reduced);
-      mini.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0)";
-      root.style.setProperty("--lp-mini-bottom", (innerHeight - p.y) + "px");
-      var space = (p.y > innerHeight / 2 ? innerHeight - p.y + 10 : 0) + "px";
+      mini.style.transform = "translate3d(" + r.x + "px," + r.y + "px,0)";
+      var space = (innerHeight - r.y + 10) + "px";
       document.documentElement.style.setProperty("--look-player-space", space);
       var docs = [document];
       try { if (frameEl && frameEl.contentDocument) docs.push(frameEl.contentDocument); } catch (e) {}
       docs.forEach(function (d) { // keep the Instagram pill clear of the mini player
         var pill = d.querySelector("[data-look-instagram-follow]");
-        if (pill) { pill.style.transition = "bottom .4s cubic-bezier(.2,.9,.2,1)"; pill.style.bottom = "calc(" + space + " + max(14px, env(safe-area-inset-bottom, 0px)))"; }
+        if (pill) { pill.style.transition = "bottom .4s cubic-bezier(.2,.9,.2,1)"; pill.style.bottom = space; }
       });
+      if (prog === 0) setRect(r, 0);
     }
+
+    /* the big player is ONE box that grows from the mini card to its target (phone: almost the whole page,
+       computer: the lower part of the screen, or the whole page with the size button) */
+    var size = "mid"; // computer only: "mid" | "big"
+    var prog = 0, from = null, to = null; // 0 = mini, 1 = open
+    var scroller = full.querySelector(".lp-scroll");
+    function target() {
+      var W = innerWidth, H = innerHeight, safe = probe.offsetHeight || 0;
+      if (phone()) return { x: 8, y: Math.max(8, H * .035), w: W - 16, h: H - Math.max(8, H * .035) - 8 - safe, kind: "phone" };
+      if (size === "big") return { x: 24, y: 24, w: W - 48, h: H - 48, kind: "big" };
+      var w = Math.min(1080, W - 48), h = Math.min(450, Math.max(330, H * .56));
+      return { x: (W - w) / 2, y: H - h - 20, w: w, h: h, kind: "mid" };
+    }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function setRect(r, p) {
+      full.style.left = r.x + "px"; full.style.top = r.y + "px";
+      full.style.width = Math.max(10, r.w) + "px"; full.style.height = Math.max(10, r.h) + "px";
+      root.style.setProperty("--lp-p", Math.max(0, Math.min(1, p)).toFixed(3));
+    }
+    function apply(p) {
+      prog = p;
+      var a = from || miniRect(), b = to || target();
+      setRect({ x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), w: lerp(a.w, b.w, p), h: lerp(a.h, b.h, p) }, p);
+      root.classList.toggle("is-growing", p > 0.001);
+    }
+    function layoutFor(t) {
+      root.classList.remove("size-phone", "size-mid", "size-big");
+      root.classList.add("size-" + t.kind);
+      scroller.style.width = t.w + "px"; scroller.style.height = t.h + "px";
+      root.style.setProperty("--lp-h", t.h + "px");
+    }
+    var springRaf = 0;
+    function spring(goal, v0, done) { // damped spring on the progress: a little bounce, like something inflating
+      cancelAnimationFrame(springRaf);
+      if (reduced) { apply(goal); if (done) done(); return; }
+      var x = prog, v = v0 || 0, last = performance.now();
+      var k = goal === 1 ? 210 : 260, c = goal === 1 ? 20 : 28;
+      var step = function (now) {
+        var dt = Math.min(.032, (now - last) / 1000); last = now;
+        var steps = 4;
+        for (var i = 0; i < steps; i++) { var acc = -k * (x - goal) - c * v; v += acc * dt / steps; x += v * dt / steps; }
+        if (goal === 0 && x < 0) { x = 0; v = 0; }
+        apply(x);
+        if (Math.abs(x - goal) < .0015 && Math.abs(v) < .01) { apply(goal); if (done) done(); return; }
+        springRaf = requestAnimationFrame(step);
+      };
+      springRaf = requestAnimationFrame(step);
+    }
+    function begin() { // freeze the start and end boxes of this gesture
+      var t = target();
+      from = miniRect(); to = t;
+      layoutFor(t);
+      full.setAttribute("aria-hidden", "false");
+    }
+    function openPlayer(v0) {
+      if (prog === 0 && !root.classList.contains("is-growing")) begin();
+      state.expanded = true;
+      root.classList.add("is-open");
+      document.documentElement.classList.add("look-player-full");
+      document.documentElement.classList.toggle("look-player-phone", phone());
+      renderVolume(); renderTime();
+      spring(1, v0);
+    }
+    function closePlayer(v0) {
+      state.expanded = false;
+      root.classList.remove("is-open");
+      document.documentElement.classList.remove("look-player-full");
+      from = miniRect();
+      spring(0, v0, function () { root.classList.remove("is-growing"); full.setAttribute("aria-hidden", "true"); scroller.scrollTop = 0; });
+    }
+    function setExpanded(on) { if (on) openPlayer(0); else closePlayer(0); }
+    function resize(newSize) { // computer: lower part <-> whole page, from where it is now
+      var cur = { x: full.offsetLeft, y: full.offsetTop, w: full.offsetWidth, h: full.offsetHeight };
+      size = newSize;
+      root.classList.toggle("is-big", size === "big");
+      var t = target();
+      layoutFor(t);
+      from = cur; to = t; prog = 0;
+      spring(1, 0, function () { from = miniRect(); });
+    }
+
     mini.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 || e.target.closest(".lp-ctrl button")) return;
-      var start = { x: e.clientX, y: e.clientY, t: performance.now() };
-      var base = clampPos(pos || defaultPos());
-      var last = { x: e.clientX, y: e.clientY, t: start.t }, vy = 0;
-      var active = false;
+      var start = { x: e.clientX, y: e.clientY };
+      var base = miniRect();
+      var last = { y: e.clientY, t: performance.now() }, vy = 0;
+      var mode = null; // "side" or "up"
       dragMoved = false;
       var move = function (m) {
         var dx = m.clientX - start.x, dy = m.clientY - start.y;
-        if (!active && Math.hypot(dx, dy) < 6) return;
-        if (!active) { active = true; dragMoved = true; mini.classList.add("lp-dragging"); try { mini.setPointerCapture(e.pointerId); } catch (x) {} }
+        if (!mode) {
+          if (Math.hypot(dx, dy) < 7) return;
+          mode = dy < 0 && Math.abs(dy) > Math.abs(dx) * .8 ? "up" : "side";
+          dragMoved = true;
+          try { mini.setPointerCapture(e.pointerId); } catch (x) {}
+          if (mode === "up") { cancelAnimationFrame(springRaf); begin(); root.classList.add("is-pulling"); }
+          else mini.classList.add("lp-dragging");
+        }
         var now = performance.now();
-        vy = (m.clientY - last.y) / Math.max(1, now - last.t);
-        last = { x: m.clientX, y: m.clientY, t: now };
-        var p = clampPos({ x: base.x + dx, y: base.y + dy });
-        mini.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0) rotate(" + Math.max(-4, Math.min(4, dx / 60)) + "deg)";
-        var up = Math.max(0, -dy);
-        root.style.setProperty("--lp-pull", Math.min(1, up / 220));
-        root.classList.toggle("lp-pulling", up > 8);
+        vy = (m.clientY - last.y) / Math.max(1, now - last.t); last = { y: m.clientY, t: now };
+        if (mode === "side") {
+          var x = clampX(base.x + dx);
+          mini.style.transform = "translate3d(" + x + "px," + base.y + "px,0) rotate(" + Math.max(-3, Math.min(3, dx / 70)) + "deg)";
+        } else {
+          var travel = Math.max(120, base.y - to.y);
+          apply(Math.max(0, Math.min(1.04, -dy / travel)));
+        }
       };
       var end = function (u) {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", end);
         window.removeEventListener("pointercancel", end);
         mini.classList.remove("lp-dragging");
-        root.classList.remove("lp-pulling");
-        root.style.setProperty("--lp-pull", 0);
-        if (!active) return;
-        var dx = u.clientX - start.x, dy = u.clientY - start.y;
-        var upward = -dy > 120 && Math.abs(dy) > Math.abs(dx) * 1.2;
-        var fling = vy < -0.9 && -dy > 50;
-        if (upward || fling) { place(true); setExpanded(true); }
-        else { pos = clampPos({ x: base.x + dx, y: base.y + dy }); place(true); save(true); }
+        root.classList.remove("is-pulling");
+        if (!mode) return;
+        if (mode === "side") { miniX = clampX(base.x + (u.clientX - start.x)); place(true); }
+        else {
+          var travel = Math.max(120, base.y - to.y), v = -vy * 1000 / travel; // progress per second
+          if (prog > .28 || v > 1.6) openPlayer(Math.max(0, v)); else closePlayer(Math.min(0, v));
+        }
         setTimeout(function () { dragMoved = false; }, 0);
       };
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", end);
       window.addEventListener("pointercancel", end);
     });
-    addEventListener("resize", function () { place(false); });
+    addEventListener("resize", function () {
+      place(false);
+      if (state.expanded) { var t = target(); layoutFor(t); to = t; from = miniRect(); apply(1); }
+    });
 
-    /* ---------------------------------------------------------------- full screen: drag down to close */
-    function setExpanded(on) {
-      state.expanded = !!on;
-      root.classList.toggle("is-full", state.expanded);
-      full.setAttribute("aria-hidden", state.expanded ? "false" : "true");
-      document.documentElement.classList.toggle("look-player-full", state.expanded);
-      if (state.expanded) { full.querySelector(".lp-scroll").scrollTop = 0; full.style.transform = ""; }
-      renderVolume(); renderTime();
-    }
+    /* open player: drag the header (or the cover) down and it deflates back into the mini card */
     (function () {
-      var head = full.querySelector(".lp-head"), art = full.querySelector(".lp-art"), scroller = full.querySelector(".lp-scroll");
-      [head, art].forEach(function (zone) {
+      var zones = [full.querySelector(".lp-head"), full.querySelector(".lp-art")];
+      zones.forEach(function (zone) {
         zone.addEventListener("pointerdown", function (e) {
-          if (e.target.closest("button,a") || scroller.scrollTop > 4) return;
-          var y0 = e.clientY, dy = 0, t0 = performance.now();
-          full.classList.add("lp-dragging");
-          var move = function (m) { dy = Math.max(0, m.clientY - y0); full.style.transform = "translate3d(0," + dy + "px,0)"; };
+          if (e.button !== 0 || e.target.closest("button,a,input") || scroller.scrollTop > 4 || !state.expanded) return;
+          var y0 = e.clientY, last = { y: y0, t: performance.now() }, vy = 0, moved = false;
+          from = miniRect(); to = target();
+          var travel = Math.max(120, from.y - to.y);
+          var move = function (m) {
+            var dy = m.clientY - y0;
+            if (!moved && Math.abs(dy) < 6) return;
+            if (!moved) { moved = true; cancelAnimationFrame(springRaf); root.classList.add("is-pulling"); try { zone.setPointerCapture(e.pointerId); } catch (x) {} }
+            var now = performance.now(); vy = (m.clientY - last.y) / Math.max(1, now - last.t); last = { y: m.clientY, t: now };
+            apply(Math.max(0, Math.min(1, 1 - Math.max(0, dy) / travel)));
+          };
           var end = function () {
             window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
-            full.classList.remove("lp-dragging");
-            var v = dy / Math.max(1, performance.now() - t0);
-            full.style.transform = "";
-            if (dy > 140 || (v > .6 && dy > 40)) setExpanded(false);
+            root.classList.remove("is-pulling");
+            if (!moved) return;
+            var v = -vy * 1000 / travel;
+            if (prog < .72 || v < -1.6) closePlayer(Math.min(0, v)); else openPlayer(Math.max(0, v));
           };
           window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
         });
       });
     })();
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && state.expanded) setExpanded(false);
+      if (e.key === "Escape" && state.expanded) closePlayer(0);
       if (e.key === " " && state.expanded && !e.target.closest("input,textarea,button")) { e.preventDefault(); api.toggle(); }
     });
 

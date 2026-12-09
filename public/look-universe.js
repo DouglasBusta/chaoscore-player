@@ -1,18 +1,23 @@
-// LOOK APP universe (skin "neon"): the same space behind every page, red neon, a different view per section.
-// WebGL through three.js, drawn in code (no images). Without WebGL the dark red background of the page stays.
-// Presets: html[data-page] = busta-files | chaoscore | shop | bustacraft | account | legal.
+// LOOK APP universe (skin "neon"): the same space behind every page, red neon, a different object per section.
+// WebGL through three.js, all drawn in code (no images). Without WebGL the dark red background of the page stays.
+//   busta-files  spiral galaxy with a black hole in the middle (shadow, photon ring, accretion disk, lensed arc)
+//   chaoscore    "butterfly": bipolar nebula like NGC 6302, two lobes pinched by a dark dusty ring, hidden hot star
+//   shop         double helix: a two-armed galaxy whose arms are each two strands twisting round each other
+//   bustacraft   emission nebula: glowing gas clouds, dust filaments and young bright stars
+//   account      ring galaxy (Hoag's object): round core, empty gap, perfect outer ring (login, register, tag pages)
+//   legal        quiet elliptical galaxy far away
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-const PRESETS = {
-  // hue: galaxy core hue (0 = red), span: how far the arms drift in hue, cam: camera start, tilt: galaxy tilt
-  "busta-files": { hue: .985, span: .07, arms: 3, tilt: -.42, cam: [-160, 150, 640], spin: .03, nebula: [.98, .03, .93, .0, .95], size: 1 },
-  chaoscore:     { hue: .955, span: .10, arms: 2, tilt: -.9,  cam: [0, 60, 470],     spin: .05, nebula: [.93, .98, .9, .0, .96], size: .85 },
-  shop:          { hue: .02,  span: .06, arms: 4, tilt: -.25, cam: [180, 230, 680],  spin: .025, nebula: [.03, .97, .06, .93, .0], size: 1.1 },
-  bustacraft:    { hue: .97,  span: .12, arms: 3, tilt: -.35, cam: [0, 120, 620],    spin: .035, nebula: [.9, .98, .02, .94, .96], size: 1 },
-  account:       { hue: .99,  span: .05, arms: 3, tilt: -.6,  cam: [0, 40, 1150],    spin: .02, nebula: [.98, .95, .02, .97, .93], size: .7 },
-  legal:         { hue: .99,  span: .04, arms: 3, tilt: -1.1, cam: [0, 0, 1500],     spin: .012, nebula: [.98, .97, .99, .96, .0], size: .55 }
-};
-const preset = PRESETS[document.documentElement.dataset.page] || PRESETS["busta-files"];
+const page = document.documentElement.dataset.page || "busta-files";
+const KIND = { "busta-files": "spiral", chaoscore: "butterfly", shop: "helix", bustacraft: "nebula", account: "ring", legal: "elliptical" }[page] || "spiral";
+const VIEW = { // camera start, how fast it turns, tilt of the object
+  spiral:     { cam: [-120, 170, 600], spin: .03, tilt: -.5 },
+  butterfly:  { cam: [0, 40, 640], spin: .02, tilt: .35 },
+  helix:      { cam: [160, 260, 640], spin: .035, tilt: -.62 },
+  nebula:     { cam: [0, 30, 560], spin: .008, tilt: 0 },
+  ring:       { cam: [0, 220, 820], spin: .02, tilt: -.95 },
+  elliptical: { cam: [0, 0, 1100], spin: .01, tilt: -.3 }
+}[KIND];
 
 let canvas = document.getElementById("look-universe");
 if (!canvas) {
@@ -29,54 +34,164 @@ catch { renderer = null; }
 if (renderer) {
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, 1, .1, 5000);
-  const [cx0, cy0, cz0] = preset.cam;
+  const camera = new THREE.PerspectiveCamera(60, 1, .1, 6000);
+  const [cx0, cy0, cz0] = VIEW.cam;
   camera.position.set(cx0, cy0, cz0);
+  const small = window.innerWidth < 800;
+  const N = (desk) => Math.round(small ? desk * .42 : desk);
+  const R = Math.random;
+  const gauss = () => (R() + R() + R() + R() - 2) / 2;
+  const wrap = (h) => ((h % 1) + 1) % 1;
 
-  const sprite = (() => {
+  const blob = (stops) => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    stops.forEach(([o, a]) => r.addColorStop(o, `rgba(255,255,255,${a})`));
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
     return new THREE.CanvasTexture(c);
-  })();
-  const pointsOf = (count, place, colour, size, opacity) => {
-    const pos = new Float32Array(count * 3), col = new Float32Array(count * 3), c = new THREE.Color();
-    for (let i = 0; i < count; i++) { place(pos, i); colour(c, i); col.set([c.r, c.g, c.b], i * 3); }
+  };
+  const sprite = blob([[0, 1], [.25, .55], [1, 0]]);
+  const soft = blob([[0, .9], [.5, .25], [1, 0]]); // very soft, for gas
+  const points = (count, place, colour, size, opacity, map = sprite) => {
+    const pos = new Float32Array(count * 3), col = new Float32Array(count * 3), c = new THREE.Color(1, 1, 1), p = new THREE.Vector3();
+    for (let i = 0; i < count; i++) { place(p, i); pos.set([p.x, p.y, p.z], i * 3); c.setRGB(1, 1, 1); colour(c, i, p); col.set([c.r, c.g, c.b], i * 3); }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    return new THREE.Points(geo, new THREE.PointsMaterial({ size, map: sprite, vertexColors: true, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+    return new THREE.Points(geo, new THREE.PointsMaterial({ size, map, vertexColors: true, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
   };
-  const wrap = (h) => ((h % 1) + 1) % 1;
+  const glow = (color, opacity, sx, sy = sx) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+    s.scale.set(sx, sy, 1);
+    return s;
+  };
+  const darkMat = () => new THREE.MeshBasicMaterial({ color: 0x000000, depthWrite: true });
 
-  const small = window.innerWidth < 800;
-  const count = Math.round((small ? 8000 : 20000) * preset.size);
-  const step = (Math.PI * 2) / preset.arms;
-  const galaxy = pointsOf(count, (p, i) => {
-    const arm = i % preset.arms, t = Math.pow(Math.random(), .7), r = 30 + t * 520;
-    const a = arm * step + t * 5.2 + (Math.random() - .5) * .55;
-    p[i * 3] = Math.cos(a) * r + (Math.random() - .5) * 26;
-    p[i * 3 + 1] = (Math.random() - .5) * (40 - t * 26);
-    p[i * 3 + 2] = Math.sin(a) * r + (Math.random() - .5) * 26;
-  }, (c, i) => {
-    const t = Math.random();
-    // white-hot core, neon red arms, a few pink/orange sparks
-    c.setHSL(wrap(preset.hue + (Math.random() - .5) * preset.span * 2), .95, t < .08 ? .82 : .5 + Math.random() * .2);
-  }, small ? 5 : 4, .9);
-  galaxy.rotation.x = preset.tilt;
-  scene.add(galaxy);
+  const object = new THREE.Group();
+  object.rotation.x = VIEW.tilt;
+  scene.add(object);
+  const billboards = []; // groups that always face the camera (black hole shadow, photon ring, lensed arc)
+  const spinners = [];   // [object3d, speed] turning on their own
 
-  const nebula = pointsOf(small ? 200 : 460, (p, i) => {
-    const k = i % 5, nx = [-420, 380, -150, 260, 0][k], ny = [140, -120, -260, 260, -40][k], nz = [-500, -650, -380, -800, -900][k];
-    p[i * 3] = nx + (Math.random() - .5) * 380; p[i * 3 + 1] = ny + (Math.random() - .5) * 230; p[i * 3 + 2] = nz + (Math.random() - .5) * 220;
-  }, (c, i) => c.setHSL(preset.nebula[i % 5], .95, .42), 260, .045);
-  scene.add(nebula);
+  /* ------------------------------------------------------------------ spiral + black hole */
+  function spiral() {
+    const arms = 4, step = Math.PI * 2 / arms;
+    const g = points(N(19000), (p, i) => {
+      const t = Math.pow(R(), .75), r = 70 + t * 520, a = (i % arms) * step + t * 5.6 + gauss() * .32;
+      p.set(Math.cos(a) * r + gauss() * 22, gauss() * (34 - t * 24), Math.sin(a) * r + gauss() * 22);
+    }, (c, i, p) => c.setHSL(wrap(.985 + gauss() * .05), .95, Math.hypot(p.x, p.z) < 140 ? .68 : .48 + R() * .22), small ? 5 : 4, .9);
+    object.add(g); spinners.push([g, .03]);
+    const bulge = points(N(1800), (p) => { const v = new THREE.Vector3().randomDirection().multiplyScalar(70 + Math.pow(R(), 2) * 110); p.set(v.x, v.y * .45, v.z); },
+      (c) => c.setHSL(.03, .9, .6), 6, .5);
+    object.add(bulge);
+    blackHole(object, 1.5);
+  }
+  function blackHole(parent, s) {
+    // accretion disk: white-hot inside, orange, deep red outside; inner rings turn faster (Kepler)
+    const inner = 15 * s, outer = 64 * s;
+    [[N(2600), inner, inner + 14 * s, .45], [N(2600), inner + 12 * s, outer, .16]].forEach(([count, r0, r1, speed]) => {
+      const d = points(count, (p) => { const r = r0 + Math.pow(R(), 1.6) * (r1 - r0), a = R() * Math.PI * 2; p.set(Math.cos(a) * r, gauss() * 1.2 * s, Math.sin(a) * r); },
+        (c, i, p) => { const k = (Math.hypot(p.x, p.z) - inner) / (outer - inner); c.setHSL(.1 - k * .11, 1, .9 - k * .45); }, small ? 3.4 : 2.8, .95);
+      parent.add(d); spinners.push([d, speed]);
+    });
+    // doppler beaming: the side of the disk coming towards us looks brighter
+    const beam = glow(0xffb070, .5, 80 * s, 24 * s);
+    beam.position.set(-36 * s, 0, 10 * s);
+    parent.add(beam);
+    // facing the camera: black shadow, thin photon ring, the far side of the disk bent over and under the hole
+    const bb = new THREE.Group();
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(12.5 * s, 48), darkMat());
+    shadow.renderOrder = -1;
+    bb.add(shadow);
+    bb.add(new THREE.Mesh(new THREE.RingGeometry(12.6 * s, 13.9 * s, 72), new THREE.MeshBasicMaterial({ color: 0xffe2c0, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false })));
+    bb.add(points(N(1600), (p) => {
+      const a = R() * Math.PI * 2, r = 14.5 * s + Math.pow(R(), 1.8) * 15 * s;
+      p.set(Math.cos(a) * r, Math.sin(a) * r * (Math.sin(a) > 0 ? 1.08 : .78), 0);
+    }, (c, i, p) => { const top = p.y > 0 ? 1 : .55, k = (Math.hypot(p.x, p.y) - 14.5 * s) / (15 * s); c.setHSL(.09 - k * .08, 1, (.82 - k * .4) * top); }, small ? 2.6 : 2.2, .9));
+    bb.add(glow(0xff4040, .3, 150 * s));
+    parent.add(bb); billboards.push(bb);
+  }
 
-  const stars = pointsOf(small ? 1400 : 3200, (p, i) => {
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(900 + Math.random() * 1700);
-    p.set([v.x, v.y, v.z], i * 3);
-  }, (c) => c.setHSL(.98, .25, .78 + Math.random() * .22), 3, .9);
+  /* ------------------------------------------------------------------ butterfly (bipolar nebula, NGC 6302) */
+  function butterfly() {
+    const L = 430;
+    const lobeW = (u) => Math.sin(Math.PI * Math.pow(u, .62)) * 175 + 6; // pinched at the waist, round wings
+    object.add(points(N(17000), (p, i) => {
+      const side = i % 2 ? 1 : -1, u = Math.pow(R(), .8), w = lobeW(u);
+      const shell = R() < .7 ? .82 + R() * .18 : R(); // most gas on the surface of each lobe
+      const a = R() * Math.PI * 2;
+      p.set(side * (14 + u * L), Math.cos(a) * w * shell * 1.08, Math.sin(a) * w * shell * .7);
+    }, (c, i, p) => {
+      const u = Math.abs(p.x) / L, edge = Math.hypot(p.y, p.z / .7) / 190;
+      if (R() < .07 && edge > .6) c.setHSL(.7, .8, .62); // a few violet-blue edges
+      else c.setHSL(wrap(.07 - u * .1 + gauss() * .02), .95, .78 - u * .4); // hot near the star, red wings
+    }, small ? 4.6 : 3.8, .85));
+    object.add(points(N(420), (p, i) => {
+      const side = i % 2 ? 1 : -1, u = .15 + R() * .8, w = lobeW(u) * .85;
+      p.set(side * u * L, gauss() * w * .7, gauss() * w * .45);
+    }, (c, i, p) => c.setHSL(wrap(.99 + (Math.abs(p.x) / L) * .05), .95, .45), 120, .06, soft));
+    object.add(points(N(2400), (p, i) => { // filaments shot out of the centre
+      const k = i % 24, a = k / 24 * Math.PI * 2, side = k % 2 ? 1 : -1, t = R();
+      p.set(side * t * L * .95, Math.cos(a) * t * 150 + gauss() * 4, Math.sin(a) * t * 90 + gauss() * 4);
+    }, (c) => c.setHSL(.02, 1, .6), 2.4, .7));
+    object.add(glow(0xffe2c4, .9, 90)); // the hot star, mostly hidden by the dust ring
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(34, 15, 16, 48), darkMat());
+    torus.rotation.y = Math.PI / 2; torus.renderOrder = -1;
+    object.add(torus);
+  }
+
+  /* ------------------------------------------------------------------ double helix galaxy */
+  function helix() {
+    const g = points(N(19000), (p, i) => {
+      const arm = i % 2, strand = (i >> 1) % 2, t = Math.pow(R(), .8);
+      const r = 40 + t * 540, a = arm * Math.PI + t * 4.8;
+      const phase = t * 38 + strand * Math.PI, amp = 10 + t * 26; // two strands twisting round each arm
+      const off = Math.cos(phase) * amp;
+      p.set(Math.cos(a) * (r + off) + gauss() * 14, Math.sin(phase) * amp + gauss() * 8, Math.sin(a) * (r + off) + gauss() * 14);
+    }, (c, i) => c.setHSL((i >> 1) % 2 ? .955 : .01, .95, .5 + R() * .2), small ? 4.6 : 3.6, .9);
+    object.add(g); spinners.push([g, .035]);
+    const disc = points(N(6000), (p) => { const r = Math.pow(R(), .7) * 560, a = R() * Math.PI * 2; p.set(Math.cos(a) * r, gauss() * 14, Math.sin(a) * r); },
+      (c) => c.setHSL(.98, .8, .3 + R() * .15), 3, .5);
+    object.add(disc); spinners.push([disc, .035]);
+    const bar = points(N(2600), (p) => p.set(gauss() * 70, gauss() * 12, gauss() * 18), (c) => c.setHSL(.04, .9, .7), 4.5, .7);
+    object.add(bar); spinners.push([bar, .035]);
+  }
+
+  /* ------------------------------------------------------------------ emission nebula */
+  function nebula() {
+    const blobs = [[-260, 80, -120, 230, .985], [180, -40, -60, 260, .93], [40, 180, -260, 200, .02], [-60, -170, -40, 180, .955], [320, 170, -300, 170, .5]];
+    const gas = points(N(900), (p, i) => {
+      const b = blobs[i % blobs.length];
+      p.set(b[0] + gauss() * b[3], b[1] + gauss() * b[3] * .6, b[2] + gauss() * b[3] * .5);
+    }, (c, i) => { const b = blobs[i % blobs.length]; c.setHSL(b[4], b[4] === .5 ? .6 : .95, b[4] === .5 ? .35 : .45); }, 150, .07, soft);
+    object.add(gas); spinners.push([gas, .006]);
+    object.add(points(N(9000), (p, i) => { // thin glowing filaments
+      const k = i % 9, t = R() * 2 - 1, a = k * .7;
+      p.set(Math.cos(a) * t * 420 + Math.sin(t * 6 + k) * 40 + gauss() * 10, Math.sin(a) * t * 260 + Math.cos(t * 5 + k) * 50 + gauss() * 10, gauss() * 120 - 80);
+    }, (c, i) => c.setHSL(wrap(.97 + (i % 9) * .012), .95, .55), small ? 2.6 : 2.2, .55));
+    object.add(points(N(160), (p) => p.set(gauss() * 380, gauss() * 220, gauss() * 120), () => {}, 9, 1)); // young white stars
+  }
+
+  /* ------------------------------------------------------------------ ring galaxy */
+  function ring() {
+    object.add(points(N(5000), (p) => { const v = new THREE.Vector3().randomDirection().multiplyScalar(Math.pow(R(), 1.8) * 120); p.set(v.x, v.y * .8, v.z); },
+      (c, i, p) => c.setHSL(.05, .85, Math.max(.2, .8 - p.length() / 300)), 4, .8));
+    const ringPts = points(N(12000), (p) => { const a = R() * Math.PI * 2, r = 330 + gauss() * 34; p.set(Math.cos(a) * r, gauss() * 10, Math.sin(a) * r); },
+      (c) => c.setHSL(wrap(.975 + gauss() * .04), .95, .52 + R() * .15), small ? 4.4 : 3.4, .9);
+    object.add(ringPts); spinners.push([ringPts, .02]);
+  }
+
+  /* ------------------------------------------------------------------ elliptical */
+  function elliptical() {
+    object.add(points(N(14000), (p) => { const v = new THREE.Vector3().randomDirection().multiplyScalar(Math.pow(R(), 1.6) * 420); p.set(v.x * 1.3, v.y * .7, v.z); },
+      (c, i, p) => c.setHSL(.99, .7, Math.max(.25, .85 - p.length() / 800)), small ? 4.4 : 3.8, .9));
+    object.add(glow(0xff8a8a, .35, 520, 300));
+  }
+
+  ({ spiral, butterfly, helix, nebula, ring, elliptical })[KIND]();
+
+  const stars = points(small ? 1400 : 3200, (p) => p.copy(new THREE.Vector3().randomDirection().multiplyScalar(1100 + R() * 1800)),
+    (c) => c.setHSL(.98, .25, .78 + R() * .22), 3, .9);
   scene.add(stars);
 
   let mx = 0, my = 0, scroll = 0, raf = null, lost = false, previous = performance.now();
@@ -96,22 +211,26 @@ if (renderer) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     updateScroll(); schedule();
   };
+  const turned = KIND === "butterfly" || KIND === "nebula" || KIND === "elliptical";
+  const draw = () => {
+    camera.lookAt(0, -scroll * 120, 0);
+    for (const b of billboards) b.quaternion.copy(object.quaternion).invert().multiply(camera.quaternion);
+    renderer.render(scene, camera);
+  };
   function frame(now) {
     raf = null;
     if (document.hidden || lost) return;
     const dt = Math.max(0, Math.min(.05, (now - previous) / 1000));
     previous = now;
     if (!still) {
-      galaxy.rotation.y += dt * preset.spin;
+      if (turned) object.rotation.y += dt * VIEW.spin;
+      for (const [o, speed] of spinners) o.rotation.y += dt * speed;
       stars.rotation.y += dt * .004;
-      nebula.rotation.y -= dt * .006;
-      // critically damped follow, frame-rate independent: smooth at 60 and 120 Hz alike
-      const k = 1 - Math.exp(-dt * 2.4);
+      const k = 1 - Math.exp(-dt * 2.4); // damped follow, smooth at 60 and 120 Hz alike
       camera.position.x += (cx0 + mx * 140 - camera.position.x) * k;
       camera.position.y += (cy0 - my * 90 - scroll * 160 - camera.position.y) * k;
     }
-    camera.lookAt(0, -scroll * 120, 0);
-    renderer.render(scene, camera);
+    draw();
     if (!still) schedule();
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) suspend(); else { previous = performance.now(); schedule(); } });
@@ -119,6 +238,6 @@ if (renderer) {
   canvas.addEventListener("webglcontextrestored", () => { lost = false; resize(); });
   addEventListener("resize", resize);
   resize();
-  renderer.render(scene, camera);
+  draw();
   canvas.classList.add("on");
 }

@@ -214,13 +214,12 @@ html body:has(.look-unified-back) { padding-top: 56px !important; }
 #look-xmas-banner .look-xmas-btn { margin: 0 !important; height: 30px !important; min-height: 0 !important; max-height: 30px; align-self: center !important; align-items: center; justify-content: center; box-sizing: border-box; }
 
 /* Santa hats (xmas): drawn in SVG by look-theme.js, on the top corners of the boxes */
-#look-hats { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 40; pointer-events: none; }
-#look-hats .look-hat { position: absolute; display: block; transform-origin: 30% 85%; transform: rotate(-24deg); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); animation: lookHatSway 4.5s ease-in-out var(--d, 0s) infinite; }
-#look-hats .look-hat.r { transform: scaleX(-1) rotate(-24deg); animation-name: lookHatSwayR; }
+#look-hats { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; --sway: 0deg; }
+/* pivot on the brim, where the hat touches the box; the scroll spring (look-theme.js) swings it */
+#look-hats .look-hat { position: absolute; display: block; transform-origin: 40% 88%; transform: rotate(calc(-12deg + var(--sway) * var(--k, 1))); filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
+#look-hats .look-hat.r { transform: scaleX(-1) rotate(calc(-12deg - var(--sway) * var(--k, 1))); }
 #look-hats .look-hat svg { display: block; width: 100%; height: auto; }
-@keyframes lookHatSway { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(-17deg); } }
-@keyframes lookHatSwayR { 0%, 100% { transform: scaleX(-1) rotate(-24deg); } 50% { transform: scaleX(-1) rotate(-17deg); } }
-@media (prefers-reduced-motion: reduce) { #look-hats .look-hat { animation: none; } }
+[data-page="bustacraft"] .topbar { z-index: 60 !important; }
 
 /* Home button */
 #look-home svg { width: 15px; height: 15px; flex: none; }
@@ -241,3 +240,60 @@ html body:has(#look-home.look-home-pill) { padding-top: 56px !important; }
 html[data-skin="neon"] .look-solid { background-color: rgba(14, 3, 8, .86) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html[data-skin="neon"] .look-solid-red { background-color: rgba(42, 6, 13, .88) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 html[data-skin="neon"] .look-solid .look-solid, html[data-skin="neon"] .look-glass .look-solid { background-color: rgba(255, 255, 255, .05) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ------------------------------------------------------------------ one Home button everywhere (old "Back to Busta Files" hidden) */
+html body .look-unified-back, html body .chaoscore-back-to-files, html body a.back-link[href="/"] { display: none !important; }
+html body:has(.look-unified-back):not(:has(#look-home.look-home-pill)) { padding-top: 0 !important; }
+#look-home.look-home-pill { z-index: 2147483100; }
+html.look-player-full #look-home.look-home-pill { opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------------ Christmas countdown */
+#look-xmas-banner .look-xmas-count { display: inline-flex; align-items: baseline; gap: 2px; padding: 4px 10px; border-radius: 10px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(255, 255, 255, .18); font-variant-numeric: tabular-nums; white-space: nowrap !important; }
+#look-xmas-banner .look-xmas-count small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-right: 6px; }
+#look-xmas-banner .look-xmas-count b { font-size: 14px; font-weight: 800; color: #fff; display: inline-block; min-width: 1.15em; text-align: right; }
+#look-xmas-banner .look-xmas-count i { font-style: normal; font-size: 11px; opacity: .75; margin-right: 4px; }
+#look-xmas-banner .look-xmas-count b.flip { animation: lookFlip .35s cubic-bezier(.2, .9, .3, 1.3); }
+@keyframes lookFlip { from { transform: translateY(-40%); opacity: .2; } to { transform: none; opacity: 1; } }
+
+/* ------------------------------------------------------------------ phone bottom bar (Player · Home · Shop) */
+#look-dock { display: none; }
+@media (max-width: 759px) {
+  #look-dock {
+    position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 2147483050;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; height: 58px; padding: 0 6px;
+    border-radius: 20px; background: rgba(12, 2, 7, .86); border: 1px solid rgba(255, 70, 100, .38);
+    -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .55), 0 0 22px rgba(255, 42, 79, .18);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    animation: lookDockIn .5s cubic-bezier(.2, .9, .3, 1.15) both;
+  }
+  @keyframes lookDockIn { from { transform: translateY(30px); opacity: 0; } }
+  #look-dock > a, #look-dock > button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 50px;
+    color: rgba(255, 228, 233, .62) !important; text-decoration: none !important; background: none; border: 0; padding: 0; margin: 0;
+    font-family: inherit; font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: .02em; text-transform: none !important; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: color .2s ease, transform .15s ease;
+  }
+  #look-dock > a svg, #look-dock > button svg { width: 24px; height: 24px; }
+  #look-dock > a:active, #look-dock > button:active { transform: scale(.9); }
+  #look-dock > .on { color: #fff !important; }
+  #look-dock > .on svg { filter: drop-shadow(0 0 8px rgba(255, 42, 79, .9)); color: #ff6b86; }
+  #look-dock > [data-dock="home"] svg { width: 27px; height: 27px; }
+  #look-dock .look-dock-menu {
+    position: absolute; right: 6px; bottom: 66px; width: min(270px, calc(100vw - 32px)); padding: 6px;
+    border-radius: 18px; background: rgba(16, 3, 9, .96); border: 1px solid rgba(255, 70, 100, .45);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .6); transform-origin: 85% 100%;
+    opacity: 0; transform: scale(.85) translateY(10px); pointer-events: none; transition: opacity .2s ease, transform .3s cubic-bezier(.2, .9, .3, 1.2);
+  }
+  #look-dock.menu-open .look-dock-menu { opacity: 1; transform: none; pointer-events: auto; }
+  #look-dock .look-dock-menu a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; color: #fff3f5 !important; text-decoration: none !important; }
+  #look-dock .look-dock-menu a:hover, #look-dock .look-dock-menu a:active { background: rgba(255, 42, 79, .18); }
+  #look-dock .look-dock-menu svg { width: 26px; height: 26px; color: #ff6b86; flex: none; }
+  #look-dock .look-dock-menu b { display: block; font-size: 14px; }
+  #look-dock .look-dock-menu small { display: block; font-size: 11.5px; opacity: .65; margin-top: 2px; }
+  html.look-dock-on body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.look-dock-on #look-home.look-home-pill { display: none !important; }
+  html.look-dock-on body:has(#look-home.look-home-pill) { padding-top: 0 !important; }
+  html.look-dock-on [data-look-instagram-follow] { bottom: max(calc(78px + env(safe-area-inset-bottom, 0px)), var(--look-player-space, 0px)) !important; }
+  html.look-player-full #look-dock { opacity: 0; pointer-events: none; }
+}

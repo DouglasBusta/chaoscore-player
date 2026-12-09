@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="/look-theme.js?v=7"></script>
-  <script src="/look-player.js?v=6" defer></script>
+  <script src="/look-theme.js?v=8"></script>
+  <script src="/look-player.js?v=8" defer></script>
   <title>Claim #Chaoscore Access — BUSTA FILES</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -165,6 +165,11 @@
       font-size: 0.68rem;
       margin-top: 12px;
     }
+    main.card.tag-no { animation: tagShake .5s cubic-bezier(.36,.07,.19,.97) both; border-color: #ff2a4f; box-shadow: 0 0 60px rgba(255,42,79,.45); }
+    main.card.tag-ok { animation: tagNod .7s ease both; }
+    main.card.tag-no #message, main.card.tag-ok #message { font-size: 1.05rem; font-weight: 800; text-transform: none; letter-spacing: .01em; line-height: 1.35; }
+    @keyframes tagShake { 10%, 90% { transform: translateX(-2px) rotate(-.3deg); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-9px) rotate(.6deg); } 40%, 60% { transform: translateX(9px); } }
+    @keyframes tagNod { 30% { transform: translateY(6px); } 60% { transform: translateY(-3px); } }
   </style>
   <link rel="stylesheet" href="/look-auth-gate.css?v=2">
 </head>
@@ -263,6 +268,12 @@
 
       claim.disabled = true;
       claim.textContent = "Unlocking...";
+      // unlock the sound now, while the tap still counts (phones block sounds started later, after the network)
+      try {
+        tagAudio = new Audio(TAG_SOUNDS[Math.floor(Math.random() * TAG_SOUNDS.length)]);
+        tagAudio.muted = true;
+        tagAudio.play().then(() => { tagAudio.pause(); tagAudio.currentTime = 0; tagAudio.muted = false; }).catch(() => { tagAudio.muted = false; });
+      } catch (e) {}
 
       const { data, error } = await bustaSupabase.rpc("claim_chaos_nfc_key", {
         p_key: chaosKey
@@ -280,7 +291,13 @@
       if (!result?.success) {
         claim.disabled = false;
         claim.textContent = "Activate Account";
-        setMessage(result?.message || "Chaos key could not be claimed.", "error");
+        const why = String(result?.message || "");
+        // a broken or unknown key is just an error; any other refusal means the tag belongs to someone else
+        if (/invalid|not found|missing|non valid|inesistent|sconosciut/i.test(why)) {
+          setMessage(why || "Chaos key could not be claimed.", "error");
+          return;
+        }
+        await notYourTag();
         return;
       }
 
@@ -289,6 +306,36 @@
       setTimeout(() => {
         window.location.href = "/chaoscore";
       }, 1000);
+    }
+
+    /* Somebody scanned a tag that is not theirs.
+       - they own a #chaoscore tag already: let them in this time
+       - they have none: a sound and "ti piacerebbe!" */
+    const TAG_SOUNDS = ["/audio-fx/tag-suca.mp3", "/audio-fx/tag-eh-volevi.mp3"];
+    let tagAudio = null;
+    async function notYourTag() {
+      let hasTag = false;
+      try {
+        const { data } = await bustaSupabase.rpc("get_my_chaos_access");
+        const access = Array.isArray(data) ? data[0] : data;
+        hasTag = access?.chaos_verified === true;
+      } catch (e) {}
+      claimArea.classList.add("hidden");
+      const card = document.querySelector("main.card");
+      card.classList.remove("tag-no", "tag-ok"); void card.offsetWidth;
+      if (hasTag) {
+        card.classList.add("tag-ok");
+        setMessage("vabbè vah... per sta volta passi vah... solo perchè l'hai acquistato in passato...", "success");
+        setTimeout(() => { window.location.href = "/chaoscore"; }, 3200);
+      } else {
+        card.classList.add("tag-no");
+        setMessage("ti piacerebbe! questo tag appartiene a qualcun altro!", "error");
+        try {
+          const audio = tagAudio || new Audio(TAG_SOUNDS[Math.floor(Math.random() * TAG_SOUNDS.length)]);
+          audio.muted = false; audio.volume = .9; audio.currentTime = 0;
+          audio.play().catch(() => {});
+        } catch (e) {}
+      }
     }
 
     const claimReturn = "/claim?key=" + encodeURIComponent(chaosKey);

@@ -26,6 +26,13 @@ export const CATALOG = [
   // free for every account, installed from Busta Hub: vocals + beat only, 320 kbps MP3
   { id: "voiceless-demo", name: "BustaCraft Voiceless Demo", was: 0, price: 0, kind: "Free demo", free: true }
 ];
+// Christmas sale: the discounted "price" is valid until 8 January 2027 00:00 (Italy); from then on everything costs "was".
+export const SALE_ENDS = Date.parse("2027-01-08T00:00:00+01:00");
+export const saleOn = () => Date.now() < SALE_ENDS;
+for (const p of CATALOG) {
+  const sale = p.price;
+  Object.defineProperty(p, "price", { enumerable: true, get: () => (p.free || saleOn() ? sale : p.was) });
+}
 export const FREE_IDS = CATALOG.filter((p) => p.free).map((p) => p.id);
 export const PLUGIN_IDS = CATALOG.filter((p) => p.id !== "total" && !p.free).map((p) => p.id);
 export const productById = (id) => CATALOG.find((p) => p.id === id);
