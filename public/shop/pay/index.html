@@ -332,11 +332,13 @@
       </article>
 
       <article class="card">
-        <h2>Nexi / Cards</h2>
+        <h2>Carta / Apple Pay</h2>
         <p>
-          Pagamento carta in setup. Verrà attivato appena il provider sarà configurato correttamente.
+          Paga con carta di credito o debito, Apple Pay o Google Pay sulla pagina sicura di Stripe.
+          Dopo il pagamento ricevi la conferma con la ricevuta via email.
         </p>
-        <span class="coming-soon-btn">Coming Soon</span>
+        <button class="btn" id="stripe-btn" type="button" style="margin-top:10px;width:100%">Paga con carta</button>
+        <p id="stripe-status" style="margin-top:10px;font-size:12px;text-align:center;"></p>
       </article>
 
       <article class="card">
@@ -351,7 +353,7 @@
 
     <section class="rules">
       <strong>Regole pagamento:</strong><br>
-      Il pagamento viene gestito tramite PayPal Checkout. Dopo il pagamento confermato, LOOK APP SHOP riceve
+      Il pagamento viene gestito tramite Stripe (carta) o PayPal Checkout. Dopo il pagamento confermato, LOOK APP SHOP riceve
       automaticamente i dati ordine via email. Se il pagamento non viene completato, l’ordine resta in attesa
       e non viene preparato. Per assistenza: orders@lookapp.org.
     </section>
@@ -706,6 +708,41 @@
         console.error(err);
         setStatus("PayPal Checkout non disponibile: " + (err.message || "riprova tra poco."));
       }
+    })();
+  </script>
+  <script id="stripe-card-checkout-v1">
+    (() => {
+      const btn = document.getElementById("stripe-btn");
+      const status = document.getElementById("stripe-status");
+      if (!btn) return;
+      btn.addEventListener("click", async () => {
+        const preview = sessionStorage.getItem("lookManualOrderPreview") || "";
+        const email = sessionStorage.getItem("lookManualCustomerEmail") || (preview.match(/Email:\s*(\S+@\S+)/) || [])[1] || "";
+        // cart from the order summary lines "- NFC #chaoscore tag × 2 = €9,98"
+        const ids = { "nfc #chaoscore tag": "nfc-chaoscore-tag", "#chaoscore sticker pack": "chaoscore-sticker-pack", "#chaoscore bundle": "chaoscore-bundle" };
+        const cart = [];
+        preview.split("\n").forEach((line) => {
+          const m = line.match(/^-\s*(.+?)\s*[×x]\s*(\d+)\s*=/);
+          if (m && ids[m[1].trim().toLowerCase()]) cart.push({ id: ids[m[1].trim().toLowerCase()], qty: Number(m[2]) });
+        });
+        if (!cart.length) { status.textContent = "Ordine non trovato: torna allo shop e rigenera il riepilogo."; return; }
+        if (!email.includes("@")) { status.textContent = "Manca l'email: torna allo shop e compilala."; return; }
+        btn.disabled = true;
+        status.textContent = "Apro il pagamento sicuro...";
+        try {
+          const r = await fetch("/api/create-checkout-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cart, customerEmail: email, customerName: sessionStorage.getItem("lookManualCustomerName") || "", orderText: preview })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!d.ok || !d.url) throw new Error(d.error || "Pagamento con carta non disponibile");
+          location.href = d.url;
+        } catch (e) {
+          status.textContent = e.message;
+          btn.disabled = false;
+        }
+      });
     })();
   </script>
 </body>

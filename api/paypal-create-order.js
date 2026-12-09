@@ -1,3 +1,5 @@
+import Stripe from "stripe";
+import { cartFromPreview, priceShopCart, tagsLeft } from "./_lib/shop.js";
 const PAYPAL_API = process.env.PAYPAL_ENV === "live"
   ? "https://api-m.paypal.com"
   : "https://api-m.sandbox.paypal.com";
@@ -132,6 +134,23 @@ export default async function handler(req, res) {
         expected: expectedAmount,
         received: submittedAmount
       });
+    }
+
+    // prices from the catalog, not from the browser; tags only while in stock
+    let priced;
+    try {
+      priced = priceShopCart(cartFromPreview(preview));
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+    if ((priced.totalCents / 100).toFixed(2) !== expectedAmount) {
+      return res.status(400).json({ error: "Totale ordine non corrisponde al listino" });
+    }
+    if (priced.tags > 0 && process.env.STRIPE_SECRET_KEY) {
+      const left = await tagsLeft(new Stripe(process.env.STRIPE_SECRET_KEY));
+      if (priced.tags > left) {
+        return res.status(409).json({ error: left > 0 ? `Ne restano solo ${left}: abbassa la quantità.` : "I tag #chaoscore sono esauriti." });
+      }
     }
 
     const amount = expectedAmount;
