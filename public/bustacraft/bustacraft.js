@@ -47,7 +47,7 @@
     renderCart();
   }
   function renderCart() {
-    $("#cart-count").textContent = cart.length;
+    $("#cart-count").textContent = cart.length; $("#cart-count").toggleAttribute("data-zero", !cart.length);
     $("#cart-items").innerHTML = cart.map((id) => `<li><span>${byId(id)?.name}</span><span>${money(byId(id)?.price || 0)} <button type="button" data-remove="${id}" aria-label="Rimuovi">✕</button></span></li>`).join("") || "<li>Il carrello è vuoto</li>";
     $("#cart-total").textContent = money(cart.reduce((s, id) => s + (byId(id)?.price || 0), 0));
   }
@@ -196,10 +196,10 @@
       const form = $("#look-login").content.firstElementChild.cloneNode(true);
       body.prepend(form);
       bindLookLogin(form, sharedRequest ? location.pathname + location.search : "/bustacraft/?account=1", () => renderAccount(), accMsg);
-      $("#account-button").textContent = "Accedi";
+      $("#account-button .lbl").textContent = "Accedi";
       return;
     }
-    $("#account-button").textContent = "Il mio account";
+    $("#account-button .lbl").textContent = "Il mio account";
     const info = await api("licenses");
     body.innerHTML = `
       <p>Account: <b>${escapeHtml(data.session.user.email)}</b> <button class="key small" id="acc-logout" type="button">Esci</button></p>
@@ -332,7 +332,7 @@
   let activeUser;
   supa?.auth.onAuthStateChange((_event, session) => {
     const user = session?.user?.id || null;
-    $("#account-button").textContent = user ? "Il mio account" : "Accedi";
+    $("#account-button .lbl").textContent = user ? "Il mio account" : "Accedi";
     if (activeUser !== undefined && activeUser !== user) {
       setTimeout(() => {
         if (!$("#account").classList.contains("hidden")) renderAccount();

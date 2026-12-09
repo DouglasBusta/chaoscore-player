@@ -39,7 +39,7 @@
 #look-player.is-in .lp-mini { opacity: 1; animation: lpMiniIn .6s cubic-bezier(.18, 1.25, .3, 1) both; }
 @keyframes lpMiniIn { from { clip-path: inset(30% 20% 30% 20% round 20px); filter: blur(6px); } to { clip-path: inset(0 0 0 0 round 20px); filter: blur(0); } }
 #look-player .lp-mini.lp-glide { transition: transform .5s cubic-bezier(.2, .9, .2, 1), opacity .35s ease, box-shadow .25s ease; }
-#look-player .lp-mini.lp-dragging { cursor: grabbing; border-color: rgba(255, 90, 120, .8); box-shadow: 0 28px 70px rgba(0, 0, 0, .65), 0 0 40px rgba(255, 42, 79, .45); }
+#look-player .lp-mini.lp-dragging { cursor: grabbing; transform-origin: 50% -30%; transition: box-shadow .25s ease, border-color .25s ease; border-color: rgba(255, 90, 120, .8); box-shadow: 0 28px 70px rgba(0, 0, 0, .65), 0 0 40px rgba(255, 42, 79, .45); }
 
 #look-player .lp-mini .lp-grip {
   position: absolute; left: 50%; top: 4px; width: 34px; height: 4px; margin-left: -17px;

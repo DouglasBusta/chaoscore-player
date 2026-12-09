@@ -308,3 +308,15 @@ html.look-light #look-dock { background: rgba(12, 2, 7, .97); }
 html.look-light a, html.look-light button, html.look-light [role="button"], html.look-light input, html.look-light label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 html.look-light #look-universe, html.look-light #look-snow, html.look-light #look-hats { pointer-events: none !important; }
 html.look-light #look-xmas-banner .look-xmas-lights i { animation-duration: 3s !important; }
+
+/* ------------------------------------------------------------------ one look for the Home key on every page: the silver BustaCraft key */
+#look-home.look-home-pill {
+  height: 36px; padding: 0 14px 0 12px; border-radius: 7px; gap: 7px;
+  font: 700 11px/1 Orbitron, "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: none;
+  color: #06152e !important; border: 1px solid #5b6271;
+  background: linear-gradient(180deg, #f4f6fa, #cfd4dc 55%, #9aa2b0);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0, 0, 0, .22), 0 3px 0 #3b4049, 0 6px 14px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#look-home.look-home-pill:hover { background: linear-gradient(180deg, #fff, #dde1e8 55%, #a8afbc); border-color: #5b6271; }
+#look-home.look-home-pill:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, .2), 0 1px 0 #3b4049, 0 2px 6px rgba(0, 0, 0, .4); }

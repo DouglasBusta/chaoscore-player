@@ -97,7 +97,7 @@
   function boot() {
     if (!document.querySelector('link[href^="/look-player.css"]')) {
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "/look-player.css?v=9";
+      css.rel = "stylesheet"; css.href = "/look-player.css?v=10";
       document.head.appendChild(css);
     }
     var audio = new Audio();
@@ -502,6 +502,35 @@
       spring(1, 0, function () { from = miniRect(); });
     }
 
+    /* the mini card hangs like a real object: it swings while you carry it, you can lift it a little,
+       you can throw it sideways and gravity drops it back to its place at the bottom with a small bounce */
+    var body = { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, held: false, tx: 0, ty: 0, raf: 0, t: 0 };
+    function bodyStep(now) {
+      body.raf = 0;
+      var dt = body.t ? Math.min(.033, (now - body.t) / 1000) : .016; body.t = now;
+      var base = miniRect(), ax;
+      if (body.held) { // follow the finger with a soft spring
+        ax = (body.tx - body.x) * 420 - body.vx * 34;
+        body.vy = (body.ty - body.y) / Math.max(dt, .001) * .5; body.y += (body.ty - body.y) * .5;
+      } else { // free: friction sideways, gravity down to the resting line, bouncy floor
+        ax = -body.vx * 2.6;
+        body.vy += 2600 * dt;
+        body.y += body.vy * dt;
+        if (body.y > base.y) { body.y = base.y; body.vy = Math.abs(body.vy) > 120 ? -body.vy * .38 : 0; }
+      }
+      body.vx += ax * dt; body.x += body.vx * dt;
+      var lo = M, hi = innerWidth - mini.offsetWidth - M;
+      if (!body.held && (body.x < lo || body.x > hi)) { body.x = Math.max(lo, Math.min(hi, body.x)); body.vx = -body.vx * .45; }
+      // pendulum: sideways acceleration tips the card, a spring brings it straight again
+      body.va += (-ax * .045 - body.vx * .25 - body.a * 95 - body.va * 6) * dt; // degrees: pushed by acceleration, spring + air bring it back
+      body.a += body.va * dt;
+      body.a = Math.max(-14, Math.min(14, body.a));
+      mini.style.transform = "translate3d(" + body.x.toFixed(1) + "px," + body.y.toFixed(1) + "px,0) rotate(" + body.a.toFixed(2) + "deg)";
+      var still = !body.held && Math.abs(body.vx) < 4 && Math.abs(body.vy) < 4 && Math.abs(body.y - base.y) < .5 && Math.abs(body.a) < .05 && Math.abs(body.va) < .05;
+      if (still) { miniX = body.x; mini.classList.remove("lp-dragging"); body.t = 0; place(false); return; }
+      body.raf = requestAnimationFrame(bodyStep);
+    }
+
     mini.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 || e.target.closest(".lp-ctrl button")) return;
       var start = { x: e.clientX, y: e.clientY };
@@ -516,15 +545,28 @@
           mode = dy < 0 && Math.abs(dy) > Math.abs(dx) * .8 ? "up" : "side";
           dragMoved = true;
           try { mini.setPointerCapture(e.pointerId); } catch (x) {}
-          if (mode === "up") { cancelAnimationFrame(springRaf); begin(); root.classList.add("is-pulling"); }
-          else mini.classList.add("lp-dragging");
+          if (mode === "up") { cancelAnimationFrame(springRaf); size = "mid"; root.classList.remove("is-big"); begin(); root.classList.add("is-pulling"); }
+          else {
+            mini.classList.add("lp-dragging");
+            cancelAnimationFrame(body.raf); body.raf = 0;
+            var r0 = mini.getBoundingClientRect();
+            if (!body.t) { body.x = base.x; body.y = base.y; body.vx = body.vy = body.a = body.va = 0; }
+            body.held = true; body.grab = { x: start.x - base.x, y: start.y - base.y };
+          }
         }
         var now = performance.now();
         vy = (m.clientY - last.y) / Math.max(1, now - last.t); last = { y: m.clientY, t: now };
         if (mode === "side") {
-          var x = clampX(base.x + dx);
-          mini.style.transform = "translate3d(" + x + "px," + base.y + "px,0) rotate(" + Math.max(-3, Math.min(3, dx / 70)) + "deg)";
+          body.tx = Math.max(M - 30, Math.min(innerWidth - mini.offsetWidth - M + 30, m.clientX - body.grab.x));
+          body.ty = base.y + Math.max(-90, Math.min(8, dy)) * .6; // it can be lifted a little, it is heavy
+          if (!body.raf) body.raf = requestAnimationFrame(bodyStep);
         } else {
+          // computer: past the middle size the drag keeps going up to the whole page
+          if (!phone()) {
+            var midTop = (size === "mid" ? to.y : null);
+            if (size === "mid" && m.clientY < midTop - 30) { size = "big"; root.classList.add("is-big"); to = target(); layoutFor(to); }
+            else if (size === "big" && m.clientY > 90) { size = "mid"; root.classList.remove("is-big"); to = target(); layoutFor(to); }
+          }
           var travel = Math.max(120, base.y - to.y);
           apply(Math.max(0, Math.min(1.04, -dy / travel)));
         }
@@ -536,7 +578,7 @@
         mini.classList.remove("lp-dragging");
         root.classList.remove("is-pulling");
         if (!mode) return;
-        if (mode === "side") { miniX = clampX(base.x + (u.clientX - start.x)); place(true); }
+        if (mode === "side") { body.held = false; if (!body.raf) body.raf = requestAnimationFrame(bodyStep); } // thrown: gravity does the rest
         else {
           var travel = Math.max(120, base.y - to.y), v = -vy * 1000 / travel; // progress per second
           if (prog > .28 || v > 1.6) openPlayer(Math.max(0, v)); else closePlayer(Math.min(0, v));
@@ -566,12 +608,21 @@
             if (!moved && Math.abs(dy) < 6) return;
             if (!moved) { moved = true; cancelAnimationFrame(springRaf); root.classList.add("is-pulling"); try { zone.setPointerCapture(e.pointerId); } catch (x) {} }
             var now = performance.now(); vy = (m.clientY - last.y) / Math.max(1, now - last.t); last = { y: m.clientY, t: now };
+            if (!phone() && (size === "mid" && dy < 0 || size === "big")) { // computer: resize between middle and whole page
+              root.classList.remove("is-pulling");
+              return;
+            }
             apply(Math.max(0, Math.min(1, 1 - Math.max(0, dy) / travel)));
           };
           var end = function () {
             window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
             root.classList.remove("is-pulling");
             if (!moved) return;
+            if (!phone()) {
+              var dyEnd = last.y - y0;
+              if (size === "mid" && dyEnd < -40) { resize("big"); return; }
+              if (size === "big") { if (dyEnd > 60) resize("mid"); return; }
+            }
             var v = -vy * 1000 / travel;
             if (prog < .72 || v < -1.6) closePlayer(Math.min(0, v)); else openPlayer(Math.max(0, v));
           };
@@ -665,7 +716,7 @@
     addEventListener("focus", replace);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) replace(); });
     setInterval(function () { // safety net: if anything moved the card off its place at the bottom, put it back
-      if (prog !== 0 || mini.classList.contains("lp-dragging") || !styled()) return;
+      if (prog !== 0 || mini.classList.contains("lp-dragging") || body.raf || !styled()) return;
       var r = mini.getBoundingClientRect(), want = miniRect();
       if (Math.abs(r.top - want.y) > 2) place(false);
     }, 1000);
