@@ -297,3 +297,14 @@ html.look-player-full #look-home.look-home-pill { opacity: 0; pointer-events: no
   html.look-dock-on [data-look-instagram-follow] { bottom: max(calc(78px + env(safe-area-inset-bottom, 0px)), var(--look-player-space, 0px)) !important; }
   html.look-player-full #look-dock { opacity: 0; pointer-events: none; }
 }
+
+/* ------------------------------------------------------------------ light mode (touch devices and the app): no live blur, instant taps */
+html.look-light .look-glass, html.look-light .look-solid, html.look-light .look-solid-red,
+html.look-light [data-page="bustacraft"] .window, html.look-light #look-home, html.look-light #look-dock, html.look-light #look-xmas-banner * {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.look-light[data-skin="neon"] .look-glass { background-color: rgba(18, 4, 10, .88) !important; }
+html.look-light #look-dock { background: rgba(12, 2, 7, .97); }
+html.look-light a, html.look-light button, html.look-light [role="button"], html.look-light input, html.look-light label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+html.look-light #look-universe, html.look-light #look-snow, html.look-light #look-hats { pointer-events: none !important; }
+html.look-light #look-xmas-banner .look-xmas-lights i { animation-duration: 3s !important; }

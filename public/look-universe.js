@@ -38,6 +38,7 @@ if (renderer) {
   const [cx0, cy0, cz0] = VIEW.cam;
   camera.position.set(cx0, cy0, cz0);
   const small = window.innerWidth < 800;
+  const light = document.documentElement.classList.contains("look-light"); // phones, tablets, the app
   const N = (desk) => Math.round(small ? desk * .42 : desk);
   const R = Math.random;
   const gauss = () => (R() + R() + R() + R() - 2) / 2;
@@ -126,10 +127,12 @@ if (renderer) {
       if (R() < .07 && edge > .6) c.setHSL(.7, .8, .62); // a few violet-blue edges
       else c.setHSL(wrap(.07 - u * .1 + gauss() * .02), .95, .78 - u * .4); // hot near the star, red wings
     }, small ? 4.6 : 3.8, .85));
-    object.add(points(N(420), (p, i) => {
-      const side = i % 2 ? 1 : -1, u = .15 + R() * .8, w = lobeW(u) * .85;
-      p.set(side * u * L, gauss() * w * .7, gauss() * w * .45);
-    }, (c, i, p) => c.setHSL(wrap(.99 + (Math.abs(p.x) / L) * .05), .95, .45), 120, .06, soft));
+    for (let k = 0; k < 18; k++) {
+      const side = k % 2 ? 1 : -1, u = .2 + (k >> 1) / 9 * .7, w = lobeW(u);
+      const g = glow(new THREE.Color().setHSL(wrap(.99 + u * .05), .95, .45), .14, w * 1.6, w * 1.2);
+      g.position.set(side * u * L, gauss() * 20, 0);
+      object.add(g);
+    }
     object.add(points(N(2400), (p, i) => { // filaments shot out of the centre
       const k = i % 24, a = k / 24 * Math.PI * 2, side = k % 2 ? 1 : -1, t = R();
       p.set(side * t * L * .95, Math.cos(a) * t * 150 + gauss() * 4, Math.sin(a) * t * 90 + gauss() * 4);
@@ -160,16 +163,21 @@ if (renderer) {
   /* ------------------------------------------------------------------ emission nebula */
   function nebula() {
     const blobs = [[-260, 80, -120, 230, .985], [180, -40, -60, 260, .93], [40, 180, -260, 200, .02], [-60, -170, -40, 180, .955], [320, 170, -300, 170, .5]];
-    const gas = points(N(900), (p, i) => {
-      const b = blobs[i % blobs.length];
-      p.set(b[0] + gauss() * b[3], b[1] + gauss() * b[3] * .6, b[2] + gauss() * b[3] * .5);
-    }, (c, i) => { const b = blobs[i % blobs.length]; c.setHSL(b[4], b[4] === .5 ? .6 : .95, b[4] === .5 ? .35 : .45); }, 150, .07, soft);
+    const gas = new THREE.Group();
+    blobs.forEach((b) => {
+      const col = new THREE.Color().setHSL(b[4], b[4] === .5 ? .6 : .95, b[4] === .5 ? .35 : .45);
+      for (let k = 0; k < 7; k++) {
+        const g = glow(col, .16, b[3] * (1.1 + R() * .9), b[3] * (.8 + R() * .6));
+        g.position.set(b[0] + gauss() * b[3] * .6, b[1] + gauss() * b[3] * .35, b[2] + gauss() * b[3] * .3);
+        gas.add(g);
+      }
+    });
     object.add(gas); spinners.push([gas, .006]);
     object.add(points(N(9000), (p, i) => { // thin glowing filaments
       const k = i % 9, t = R() * 2 - 1, a = k * .7;
       p.set(Math.cos(a) * t * 420 + Math.sin(t * 6 + k) * 40 + gauss() * 10, Math.sin(a) * t * 260 + Math.cos(t * 5 + k) * 50 + gauss() * 10, gauss() * 120 - 80);
     }, (c, i) => c.setHSL(wrap(.97 + (i % 9) * .012), .95, .55), small ? 2.6 : 2.2, .55));
-    object.add(points(N(160), (p) => p.set(gauss() * 380, gauss() * 220, gauss() * 120), () => {}, 9, 1)); // young white stars
+    object.add(points(N(160), (p) => p.set(gauss() * 380, gauss() * 220, gauss() * 120), () => {}, 4, .9)); // young white stars
   }
 
   /* ------------------------------------------------------------------ ring galaxy */
@@ -198,14 +206,18 @@ if (renderer) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   addEventListener("pointermove", (e) => { mx = e.clientX / Math.max(1, innerWidth) - .5; my = e.clientY / Math.max(1, innerHeight) - .5; }, { passive: true });
   const updateScroll = () => { scroll = Math.max(0, Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))); };
-  addEventListener("scroll", updateScroll, { passive: true });
+  // while the finger is on the screen or the page scrolls, the GPU belongs to the page: the sky waits
+  let busyUntil = 0;
+  const busy = () => { busyUntil = performance.now() + 220; };
+  addEventListener("scroll", () => { updateScroll(); if (light) busy(); }, { passive: true });
+  if (light) { addEventListener("touchstart", busy, { passive: true }); addEventListener("touchmove", busy, { passive: true }); }
 
   const covered = () => document.documentElement.classList.contains("look-frame-open"); // another page is over this one
   const schedule = () => { if (raf === null && !document.hidden && !lost && !covered()) raf = requestAnimationFrame(frame); };
   addEventListener("look-frame-change", () => { previous = performance.now(); schedule(); });
   const suspend = () => { if (raf !== null) cancelAnimationFrame(raf); raf = null; };
   const resize = () => {
-    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), ratio = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);
+    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), ratio = light ? 1 : Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -217,9 +229,12 @@ if (renderer) {
     for (const b of billboards) b.quaternion.copy(object.quaternion).invert().multiply(camera.quaternion);
     renderer.render(scene, camera);
   };
+  let lastDraw = 0;
   function frame(now) {
     raf = null;
     if (document.hidden || lost) return;
+    if (light && (now < busyUntil || now - lastDraw < 32)) { schedule(); return; } // 30 fps, and still while touching
+    lastDraw = now;
     const dt = Math.max(0, Math.min(.05, (now - previous) / 1000));
     previous = now;
     if (!still) {

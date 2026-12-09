@@ -97,7 +97,7 @@
   function boot() {
     if (!document.querySelector('link[href^="/look-player.css"]')) {
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "/look-player.css?v=8";
+      css.rel = "stylesheet"; css.href = "/look-player.css?v=9";
       document.head.appendChild(css);
     }
     var audio = new Audio();
@@ -421,9 +421,23 @@
       return { x: (W - w) / 2, y: H - h - 20, w: w, h: h, kind: "mid" };
     }
     function lerp(a, b, t) { return a + (b - a) * t; }
+    // The box is laid out ONCE (big enough for both the mini card and the open player) and only its
+    // clip-path moves while it inflates: no page layout per frame, so it stays smooth on phones and in the app.
+    var boxKey = "";
     function setRect(r, p) {
-      full.style.left = r.x + "px"; full.style.top = r.y + "px";
-      full.style.width = Math.max(10, r.w) + "px"; full.style.height = Math.max(10, r.h) + "px";
+      var t = to || target(), m = from || miniRect();
+      var U = { x: Math.min(t.x, m.x, r.x), y: Math.min(t.y, m.y, r.y) };
+      U.r = Math.max(t.x + t.w, m.x + m.w, r.x + r.w); U.b = Math.max(t.y + t.h, m.y + m.h, r.y + r.h);
+      var key = [U.x, U.y, U.r, U.b, t.x, t.y].join(",");
+      if (key !== boxKey) {
+        boxKey = key;
+        full.style.left = U.x + "px"; full.style.top = U.y + "px";
+        full.style.width = (U.r - U.x) + "px"; full.style.height = (U.b - U.y) + "px";
+        scroller.style.left = (t.x - U.x) + "px"; scroller.style.top = (t.y - U.y) + "px";
+      }
+      var rad = (20 + Math.max(0, Math.min(1, p)) * 8).toFixed(1);
+      full.style.clipPath = full.style.webkitClipPath = "inset(" + (r.y - U.y).toFixed(1) + "px " + (U.r - r.x - r.w).toFixed(1) + "px " +
+        (U.b - r.y - r.h).toFixed(1) + "px " + (r.x - U.x).toFixed(1) + "px round " + rad + "px)";
       root.style.setProperty("--lp-p", Math.max(0, Math.min(1, p)).toFixed(3));
     }
     function apply(p) {
@@ -648,6 +662,13 @@
     if (window.ResizeObserver) new ResizeObserver(replace).observe(mini);
     if (window.visualViewport) visualViewport.addEventListener("resize", replace); // phone address bar coming and going
     addEventListener("pageshow", replace);
+    addEventListener("focus", replace);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) replace(); });
+    setInterval(function () { // safety net: if anything moved the card off its place at the bottom, put it back
+      if (prog !== 0 || mini.classList.contains("lp-dragging") || !styled()) return;
+      var r = mini.getBoundingClientRect(), want = miniRect();
+      if (Math.abs(r.top - want.y) > 2) place(false);
+    }, 1000);
     addEventListener("orientationchange", function () { setTimeout(replace, 300); });
     window.__lookPlayerBooting = false;
     window.dispatchEvent(new CustomEvent("look-player-ready"));

@@ -65,10 +65,14 @@
 
   var css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/look-theme.css?v=7";
+  css.href = "/look-theme.css?v=8";
   document.head.appendChild(css);
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // phones, tablets and the LOOK APP app: lighter effects (no blur on boxes, lighter snow, fewer recalcs) so taps stay instant
+  var light = (window.matchMedia && matchMedia("(pointer: coarse)").matches) || /LOOKAPP|wv\)/i.test(navigator.userAgent);
+  if (light) root.classList.add("look-light");
+  window.__lookTheme.light = light;
 
   /* ---------------------------------------------------------------- neon: universe + glass panels */
   function glassify() {
@@ -121,7 +125,7 @@
     if (skin !== "neon" || framed) return;
     var s = document.createElement("script");
     s.type = "module";
-    s.src = "/look-universe.js?v=3";
+    s.src = "/look-universe.js?v=4";
     document.head.appendChild(s);
   }
 
@@ -187,11 +191,11 @@
     var g = c.getContext("2d");
     var flakes = [], w = 0, h = 0, ratio = 1, raf = 0, last = performance.now();
     function size() {
-      ratio = Math.min(devicePixelRatio || 1, 1.5);
+      ratio = light ? 1 : Math.min(devicePixelRatio || 1, 1.5);
       w = innerWidth; h = innerHeight;
       c.width = Math.round(w * ratio); c.height = Math.round(h * ratio);
       g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      var want = Math.round(Math.min(140, w * h / 11000));
+      var want = Math.round(Math.min(light ? 45 : 140, w * h / (light ? 16000 : 11000)));
       while (flakes.length < want) flakes.push(flake(true));
       flakes.length = want;
     }
@@ -319,7 +323,7 @@
   addEventListener("scroll", swayStart, { passive: true });
 
   var hatTimer = 0;
-  function hatsSoon() { clearTimeout(hatTimer); hatTimer = setTimeout(hats, 160); }
+  function hatsSoon() { clearTimeout(hatTimer); hatTimer = setTimeout(hats, light ? 700 : 160); }
 
   /* ---------------------------------------------------------------- Home button on every page (replaces "Back to Busta Files") */
   var HOME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.2h4.4v-5.4h3.2v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
