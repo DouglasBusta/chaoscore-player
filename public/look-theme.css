@@ -208,3 +208,36 @@ html body:has(.look-unified-back) { padding-top: 56px !important; }
 #look-xmas-banner, #look-xmas-banner * { white-space: normal !important; overflow-wrap: anywhere; text-transform: none; letter-spacing: normal; }
 #look-xmas-banner .look-xmas-tag { letter-spacing: .18em; }
 #look-xmas-banner .look-xmas-btn, #look-xmas-banner .look-xmas-btn * { white-space: nowrap !important; overflow-wrap: normal; }
+
+/* banner buttons: same size, same line, whatever the page styles (BustaCraft has its own .gift section) */
+#look-xmas-banner .look-xmas-actions { align-items: center !important; }
+#look-xmas-banner .look-xmas-btn { margin: 0 !important; height: 30px !important; min-height: 0 !important; max-height: 30px; align-self: center !important; align-items: center; justify-content: center; box-sizing: border-box; }
+
+/* Santa hats (xmas): drawn in SVG by look-theme.js, on the top corners of the boxes */
+#look-hats { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 40; pointer-events: none; }
+#look-hats .look-hat { position: absolute; display: block; transform-origin: 30% 85%; transform: rotate(-24deg); filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); animation: lookHatSway 4.5s ease-in-out var(--d, 0s) infinite; }
+#look-hats .look-hat.r { transform: scaleX(-1) rotate(-24deg); animation-name: lookHatSwayR; }
+#look-hats .look-hat svg { display: block; width: 100%; height: auto; }
+@keyframes lookHatSway { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(-17deg); } }
+@keyframes lookHatSwayR { 0%, 100% { transform: scaleX(-1) rotate(-24deg); } 50% { transform: scaleX(-1) rotate(-17deg); } }
+@media (prefers-reduced-motion: reduce) { #look-hats .look-hat { animation: none; } }
+
+/* Home button */
+#look-home svg { width: 15px; height: 15px; flex: none; }
+html body #look-home.look-home-key { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: #1c0910 !important; text-shadow: 0 1px 0 rgba(255,255,255,.5) !important; opacity: 1 !important; }
+#look-home.look-home-pill {
+  position: fixed; left: max(12px, env(safe-area-inset-left)); top: calc(var(--look-banner-offset, 0px) + max(12px, env(safe-area-inset-top)));
+  z-index: 2147482400; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px;
+  font: 800 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
+  color: #fff3f5; background: rgba(16, 3, 9, .78); border: 1px solid rgba(255, 70, 100, .5);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0, 0, 0, .35), 0 0 18px rgba(255, 42, 79, .2);
+  transition: background .2s ease, transform .15s ease, border-color .2s ease;
+}
+#look-home.look-home-pill:hover { background: rgba(255, 42, 79, .3); border-color: #ff6b86; }
+#look-home.look-home-pill:active { transform: scale(.95); }
+html body:has(#look-home.look-home-pill) { padding-top: 56px !important; }
+
+/* text boxes that were almost transparent: readable over the universe */
+html[data-skin="neon"] .look-solid { background-color: rgba(14, 3, 8, .86) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-skin="neon"] .look-solid-red { background-color: rgba(42, 6, 13, .88) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-skin="neon"] .look-solid .look-solid, html[data-skin="neon"] .look-glass .look-solid { background-color: rgba(255, 255, 255, .05) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }

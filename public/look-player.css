@@ -177,3 +177,11 @@ html.look-frame-ready body > *:not(#look-frame):not(#look-player) { visibility: 
   #look-player.is-in .lp-mini { animation: none; }
   #look-player.is-playing .lp-cover-btn::after { animation: none; }
 }
+
+/* page styles must not leak in (Busta Files restyles h2/p/a) */
+#look-player h2, #look-player h3, #look-player p, #look-player small, #look-player b, #look-player span, #look-player a, #look-player button, #look-player li {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  text-transform: none !important; text-shadow: none !important;
+}
+#look-player h2, #look-player h3, #look-player p { letter-spacing: normal !important; }
+#look-player .lp-head small { letter-spacing: .16em !important; }

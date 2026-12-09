@@ -91,7 +91,7 @@
   function boot() {
     if (!document.querySelector('link[href^="/look-player.css"]')) {
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "/look-player.css?v=4";
+      css.rel = "stylesheet"; css.href = "/look-player.css?v=5";
       document.head.appendChild(css);
     }
     var audio = new Audio();

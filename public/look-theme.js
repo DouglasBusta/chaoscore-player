@@ -62,7 +62,7 @@
 
   var css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/look-theme.css?v=2";
+  css.href = "/look-theme.css?v=5";
   document.head.appendChild(css);
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -91,10 +91,27 @@
     }
   }
 
+  // boxes with text on a background that is almost see-through (<= 30%): the universe made them hard to read
+  function solidify() {
+    if (skin !== "neon") return;
+    var all = document.body.querySelectorAll("section, article, aside, div, a, form, li");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.__lookSolid || el.closest("#look-xmas-banner, #look-player, #look-hats, .look-no-glass")) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width * r.height < 9000 || r.width < 120) continue;
+      var bg = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []);
+      if (bg.length < 4 || +bg[3] <= 0 || +bg[3] > .3) continue;
+      if (!(el.innerText || "").trim()) continue;
+      el.__lookSolid = true;
+      el.classList.add(+bg[0] > 100 && +bg[1] < 60 ? "look-solid-red" : "look-solid");
+    }
+  }
+
   var glassTimer = 0;
   function glassSoon() {
     if (glassTimer) return;
-    glassTimer = setTimeout(function () { glassTimer = 0; glassify(); }, 120);
+    glassTimer = setTimeout(function () { glassTimer = 0; glassify(); solidify(); }, 120);
   }
 
   function startUniverse() {
@@ -191,12 +208,82 @@
     raf = requestAnimationFrame(frame);
   }
 
+
+  /* ---------------------------------------------------------------- xmas: Santa hats on the corners of the boxes */
+  var HAT = '<svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="lhR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d6d"/><stop offset=".55" stop-color="#e3123b"/><stop offset="1" stop-color="#9e0a28"/></linearGradient></defs>' +
+    '<path d="M7 44C12 24 27 7 47 7c8 0 12 6 9 13-6-4-14-1-16 7l-2 17z" fill="url(#lhR)"/>' +
+    '<path d="M22 22c8-9 17-13 25-13" stroke="#fff" stroke-opacity=".28" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+    '<rect x="3" y="39" width="42" height="13" rx="6.5" fill="#fff8f2"/><rect x="3" y="39" width="42" height="5" rx="2.5" fill="#fff" opacity=".8"/>' +
+    '<circle cx="55" cy="21" r="7" fill="#fff8f2"/><circle cx="53" cy="19" r="2.5" fill="#fff"/></svg>';
+  function hats() {
+    if (season !== "xmas" || framed) return;
+    var layer = document.getElementById("look-hats");
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.id = "look-hats";
+      layer.setAttribute("aria-hidden", "true");
+      document.body.appendChild(layer);
+    }
+    var sel = ".look-glass, .hero-plate, [data-page=bustacraft] .window, [data-page=bustacraft] .card, [data-page=bustacraft] .detail";
+    var boxes = Array.prototype.slice.call(document.querySelectorAll(sel)).filter(function (el) {
+      if (el.closest("#look-xmas-banner, #look-player, dialog, #look-hats")) return false;
+      var a = el.parentElement && el.parentElement.closest(sel);
+      if (a) return false; // only the outer box gets a hat
+      var r = el.getBoundingClientRect();
+      if (r.width < 140 || r.height < 60) return false;
+      for (var n = el; n && n !== document.body; n = n.parentElement) { var pos = getComputedStyle(n).position; if (pos === "fixed" || pos === "sticky") return false; }
+      return getComputedStyle(el).visibility !== "hidden";
+    }).slice(0, 48);
+    var html = "", sx = scrollX, sy = scrollY;
+    boxes.forEach(function (el, i) {
+      var r = el.getBoundingClientRect(), right = false;
+      var size = Math.max(34, Math.min(58, r.width * .09));
+      var x = right ? r.right + sx - size * .78 : r.left + sx - size * .22;
+      var y = r.top + sy - size * .62;
+      html += '<i class="look-hat' + (right ? " r" : "") + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + size.toFixed(1) + "px;--d:" + (i * .37 % 2).toFixed(2) + 's">' + HAT + "</i>";
+    });
+    if (layer.__html !== html) { layer.innerHTML = html; layer.__html = html; }
+  }
+  var hatTimer = 0;
+  function hatsSoon() { clearTimeout(hatTimer); hatTimer = setTimeout(hats, 160); }
+
+  /* ---------------------------------------------------------------- a way back home (Busta Files) from every page */
+  function homeButton() {
+    if (framed || page === "busta-files" && path === "/") return;
+    if (document.getElementById("look-home")) return;
+    var nav = document.querySelector("[data-page=bustacraft] .topbar nav");
+    var a = document.createElement("a");
+    a.id = "look-home";
+    a.href = "/";
+    a.setAttribute("aria-label", "Torna alla home di LOOK APP");
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.2h4.4v-5.4h3.2v5.4H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Home</span>';
+    if (nav) { a.className = "key small look-home-key"; nav.insertBefore(a, nav.firstChild); return; }
+    if (document.querySelector(".look-unified-back, .chaoscore-back-to-files, a.back-link[href=\"/\"]")) return; // those already go home
+    a.className = "look-home-pill";
+    document.body.appendChild(a);
+  }
+
   function ready() {
     document.body.classList.add("look-theme-ready");
     startUniverse();
     banner();
     snow();
     glassify();
+    solidify();
+    homeButton();
+    setTimeout(homeButton, 1200); // pages whose back button comes from the login gate
+    if (season === "xmas" && !framed) {
+      setTimeout(hats, 250);
+      [900, 1800, 3200].forEach(function (t) { setTimeout(hats, t); }); // boxes that slide in at load
+      document.addEventListener("animationend", hatsSoon, true);
+      document.addEventListener("transitionend", function (e) { if (!e.target.closest || !e.target.closest("#look-hats, #look-player")) hatsSoon(); }, true);
+      addEventListener("load", hatsSoon);
+      addEventListener("resize", hatsSoon);
+      if (window.ResizeObserver) new ResizeObserver(hatsSoon).observe(document.body);
+      if (window.MutationObserver) new MutationObserver(function (list) {
+        for (var i = 0; i < list.length; i++) if (!list[i].target.closest || !list[i].target.closest("#look-hats, #look-player, #look-snow")) { hatsSoon(); return; }
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
+    }
     if (skin === "neon" && window.MutationObserver) {
       new MutationObserver(glassSoon).observe(document.body, { childList: true, subtree: true });
       addEventListener("load", glassSoon);
