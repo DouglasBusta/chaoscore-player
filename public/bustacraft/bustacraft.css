@@ -359,3 +359,7 @@ html[data-season="xmas"] .xmas-only { display: block; }
   .card .price .now { font-size: 1.05rem; } .card .price .was, .card .price .off { font-size: .7rem; }
   .detail { grid-column: 1 / -1; }
 }
+
+.cart .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .8rem; line-height: 1.4; color: var(--text); cursor: pointer; margin: 4px 0 2px; }
+.cart .consent input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: #a5ff28; }
+.cart .sale-note { margin: 0; } .cart .sale-note a { color: var(--cyan); }

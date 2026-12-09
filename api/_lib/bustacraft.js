@@ -1,3 +1,4 @@
+import { receiptHtml } from "./sale.js";
 // BustaCraft store + Busta Hub: catalogue, prices, signed licences, database and e-mail helpers.
 // Files under api/_lib are not deployed as functions (Vercel ignores names starting with "_").
 import crypto from "node:crypto";
@@ -141,7 +142,11 @@ export async function fulfilOrder({ orderRef, email, productIds, amountCents, pr
   if (rows[0].email_sent_at) return { already: true, licences };
 
   const key = `bustacraft-order/${crypto.createHash("sha256").update(orderRef).digest("hex")}`;
-  await mailCodes(recipient, licences, "Grazie per l'acquisto", key);
+  const receipt = amountCents > 0 ? receiptHtml({
+    ref: orderRef, totalCents: amountCents, buyer: recipient,
+    items: productIds.map((id) => ({ name: productById(id)?.name || id, qty: 1, cents: productById(id)?.price || 0 }))
+  }) : "";
+  await mailCodes(recipient, licences, "Grazie per l'acquisto", key, receipt);
   await db(`bc_orders?order_ref=eq.${encodeURIComponent(orderRef)}&email_sent_at=is.null`, {
     method: "PATCH",
     body: JSON.stringify({ email_sent_at: new Date().toISOString() })
@@ -149,7 +154,7 @@ export async function fulfilOrder({ orderRef, email, productIds, amountCents, pr
   return { licences };
 }
 
-export async function mailCodes(email, licences, title, idempotencyKey) {
+export async function mailCodes(email, licences, title, idempotencyKey, receipt = "") {
   const key = process.env.RESEND_API_KEY;
   if (!key && idempotencyKey) throw new Error("RESEND_API_KEY mancante");
   if (!key) return;
@@ -159,7 +164,7 @@ export async function mailCodes(email, licences, title, idempotencyKey) {
     <h2 style="color:#a5ff28">${title}</h2>
     <p>Ecco i tuoi codici BustaCraft. Scarica <b>Busta Hub</b> da <a style="color:#55d5ff" href="https://lookapp.org/bustacraft">lookapp.org/bustacraft</a>, accedi con questa email e premi <b>Attiva codice</b>.</p>
     <table style="border-collapse:collapse;background:#08152b;border:1px solid #4663a2">${lines}</table>
-    <p style="color:#b0c4e8;font-size:12px">Ogni codice funziona su 3 computer del tuo account.</p></div>`;
+    <p style="color:#b0c4e8;font-size:12px">Ogni codice funziona su 3 computer del tuo account.</p></div>${receipt ? `<div style="background:#fff;color:#111;padding:4px 24px 24px">${receipt}</div>` : ""}`;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {

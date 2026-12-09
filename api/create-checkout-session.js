@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { checkoutExtras } from "./_lib/sale.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -68,8 +69,10 @@ export default async function handler(req, res) {
       cancel_url: `${siteUrl}/shop/cancel.html`,
       metadata: {
         customerName: customerName || "",
-        orderPreview: String(orderText || "").slice(0, 450)
-      }
+        orderPreview: String(orderText || "").slice(0, 450),
+        regime: "vendita-occasionale"
+      },
+      ...checkoutExtras("physical")
     });
 
     return res.status(200).json({

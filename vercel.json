@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/vendita",
+      "destination": "/legal/vendita.html"
+    },
+    {
+      "source": "/vendita/",
+      "destination": "/legal/vendita.html"
+    },
+    {
       "source": "/bustacraft",
       "destination": "/bustacraft/index.html"
     },

@@ -23,3 +23,4 @@ package-lock.json
 
 # Private NFC key files — never commit real tag URLs
 nfc_keys/
+vendite-*.csv

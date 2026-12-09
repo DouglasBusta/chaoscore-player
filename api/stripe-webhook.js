@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { Resend } from "resend";
+import { receiptHtml, receiptText } from "./_lib/sale.js";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -116,12 +117,21 @@ export default async function handler(req, res) {
     <pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${escapeHtml(orderPreview)}</pre>
   `;
 
+  // plain receipt for an occasional sale (lines from Stripe, so they match what was paid)
+  let items = [];
+  try {
+    const li = await stripe.checkout.sessions.listLineItems(session.id, { limit: 50 });
+    items = li.data.map((l) => ({ name: l.description, qty: l.quantity || 1, cents: Math.round((l.amount_total || 0) / (l.quantity || 1)) }));
+  } catch (e) {}
+  const receiptData = { ref: session.id, when: new Date((session.created || Date.now() / 1000) * 1000), items, totalCents: session.amount_total || 0, buyer: customerName };
+
   const customerHtml = `
     <h1>Pagamento confermato</h1>
     <p>Ciao ${escapeHtml(customerName)},</p>
     <p>abbiamo ricevuto il pagamento per il tuo ordine LOOK APP SHOP.</p>
     <p><strong>Importo:</strong> ${escapeHtml(amountTotal)}</p>
     <p>Questa è una conferma automatica del tuo ordine.</p>
+    ${receiptHtml(receiptData)}
   `;
 
   try {
@@ -142,7 +152,7 @@ export default async function handler(req, res) {
         to: customerEmail,
         subject: subjectCustomer,
         html: customerHtml,
-        text: `Pagamento confermato LOOK APP SHOP\nImporto: ${amountTotal}\nGrazie per il tuo ordine.`
+        text: `Pagamento confermato LOOK APP SHOP\nImporto: ${amountTotal}\nGrazie per il tuo ordine.\n\n${receiptText(receiptData)}`
       });
     }
 

@@ -111,12 +111,15 @@
   }
 
   // ---------------------------------------------------------------- payments
+  // digital content delivered at once: the buyer must ask for it and accept losing the 14-day withdrawal (Codice del consumo art. 59)
+  const consented = () => !!$("#cart-consent")?.checked;
   async function payCard() {
     const email = $("#cart-email").value.trim();
     if (!cart.length) return message("Il carrello è vuoto", true);
     if (!email.includes("@")) return message("Scrivi la tua email: lì arrivano i codici", true);
+    if (!consented()) return message("Spunta la casella sul recesso: serve per ricevere subito i codici", true);
     message("Apro il pagamento sicuro...");
-    const r = await fetch(`${API}?a=stripe-checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart, email }) });
+    const r = await fetch(`${API}?a=stripe-checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart, email, consent: true }) });
     const d = await r.json().catch(() => ({}));
     if (!d.ok) return message(d.error || "Pagamento non disponibile", true);
     location.href = d.url;
@@ -134,7 +137,8 @@
         createOrder: async () => {
           const email = $("#cart-email").value.trim();
           if (!email.includes("@")) { message("Scrivi la tua email: lì arrivano i codici", true); throw new Error("email"); }
-          const d = await (await fetch(`${API}?a=paypal-create`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart, email }) })).json();
+          if (!consented()) { message("Spunta la casella sul recesso: serve per ricevere subito i codici", true); throw new Error("consent"); }
+          const d = await (await fetch(`${API}?a=paypal-create`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: cart, email, consent: true }) })).json();
           if (!d.ok) { message(d.error || "PayPal non disponibile", true); throw new Error(d.error); }
           return d.id;
         },

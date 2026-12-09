@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/bustacraft/bustacraft.css?v=20261211">
+  <link rel="stylesheet" href="/bustacraft/bustacraft.css?v=20261212">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/look-account.js"></script>
 </head>
@@ -166,6 +166,8 @@
       <ul id="cart-items"></ul>
       <div class="lcd total-lcd"><span>TOTALE</span><b id="cart-total">0,00 €</b></div>
       <label class="field">Email per ricevere i codici<input id="cart-email" type="email" autocomplete="email" placeholder="nome@email.com"></label>
+      <label class="consent"><input id="cart-consent" type="checkbox"> <span>Voglio ricevere subito i codici e so che, una volta consegnati, perdo il diritto di recesso di 14 giorni.</span></label>
+      <p class="fineprint sale-note">Vendita occasionale da privato (Douglas Busta), senza partita IVA: prezzo finale, nessuna IVA aggiunta. <a href="/vendita">Condizioni di vendita</a></p>
       <button class="key lime wide" id="pay-card" type="button">Paga con carta</button>
       <div id="paypal-buttons"></div>
       <p class="fineprint">Dopo il pagamento ricevi un codice per ogni plugin. Lo attivi in Busta Hub.</p>
@@ -174,10 +176,10 @@
   </aside>
 
   <footer>
-    <span class="chrome">BUSTACRAFT</span> · <a href="/">LOOK APP</a> · <a href="/terms">Termini</a> · <a href="/privacy">Privacy</a>
+    <span class="chrome">BUSTACRAFT</span> · <a href="/">LOOK APP</a> · <a href="/vendita">Condizioni di vendita</a> · <a href="/terms">Termini</a> · <a href="/privacy">Privacy</a>
   </footer>
 
   <script type="module" src="/bustacraft/universe.js?v=20261209"></script>
-  <script src="/bustacraft/bustacraft.js?v=20261211"></script>
+  <script src="/bustacraft/bustacraft.js?v=20261212"></script>
 </body>
 </html>

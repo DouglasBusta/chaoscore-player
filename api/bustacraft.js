@@ -14,6 +14,7 @@ import {
   db, userFromRequest, isOwner, fulfilOrder, mailCodes
 } from "./_lib/bustacraft.js";
 import Stripe from "stripe";
+import { checkoutExtras } from "./_lib/sale.js";
 import crypto from "node:crypto";
 import { PACKAGES, PACKAGES_VERSION } from "./_lib/packages.js";
 
@@ -102,7 +103,8 @@ export default async function handler(req, res) {
     }
 
     if (action === "stripe-checkout" && req.method === "POST") {
-      const { items, email } = req.body || {};
+      const { items, email, consent } = req.body || {};
+      if (consent !== true) return send(res, 400, { ok: false, error: "Spunta la casella sul recesso per ricevere subito i codici." });
       if (!email || !String(email).includes("@")) return send(res, 400, { ok: false, error: "Email non valida" });
       const { products } = priceCart(items);
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -113,13 +115,15 @@ export default async function handler(req, res) {
         line_items: products.map((p) => ({ quantity: 1, price_data: { currency: "eur", unit_amount: p.price, product_data: { name: p.name } } })),
         success_url: `${site}/bustacraft/?paid=1&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${site}/bustacraft/?cancelled=1`,
-        metadata: { kind: "bustacraft", products: products.map((p) => p.id).join(",") }
+        metadata: { kind: "bustacraft", products: products.map((p) => p.id).join(","), regime: "vendita-occasionale" },
+        ...checkoutExtras("digital")
       });
       return send(res, 200, { ok: true, url: session.url });
     }
 
     if (action === "paypal-create" && req.method === "POST") {
-      const { items, email } = req.body || {};
+      const { items, email, consent } = req.body || {};
+      if (consent !== true) return send(res, 400, { ok: false, error: "Spunta la casella sul recesso per ricevere subito i codici." });
       if (!email || !String(email).includes("@")) return send(res, 400, { ok: false, error: "Email non valida" });
       const { products, totalCents } = priceCart(items);
       const customId = `bustacraft:${products.map((p) => p.id).join(",")}:${String(email).trim().toLowerCase()}`;
