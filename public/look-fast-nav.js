@@ -17,6 +17,9 @@
   var SKIP = /^\/(api|auth\/callback|reset-password|shop\/pay|shop\/success|shop\/cancel|claim)/;
   var FILES = /\.(zip|pkg|exe|dmg|gz|flac|mp3|wav|pdf|png|jpe?g|webp|mp4|mov)$/i;
   var done = {};
+  // every page of the site, fetched in the background once the current page is on screen
+  var PAGES = ["/", "/bustacraft/", "/shop", "/chaoscore", "/chaoscore/player", "/account", "/auth", "/exclusive",
+               "/user-submissions", "/terms", "/privacy", "/vendita"];
 
   function target(a) {
     if (!a || !a.href || a.hasAttribute("download") || (a.target && a.target !== "_self")) return null;
@@ -34,7 +37,8 @@
                { not: { href_matches: "/reset-password*" } }, { not: { selector_matches: "[download], [target=_blank]" } }];
     var rules = {
       prerender: [{ source: "document", where: { and: [{ href_matches: "/*" }].concat(not) }, eagerness: "moderate" }],
-      prefetch: [{ source: "document", where: { and: [{ selector_matches: "#look-dock a, #look-home, .look-dock-menu a" }].concat(not) }, eagerness: "eager" }]
+      prefetch: [{ source: "document", where: { and: [{ href_matches: "/*" }].concat(not) }, eagerness: "eager" },
+                 { source: "list", urls: PAGES.filter(function (u) { return u !== location.pathname; }), eagerness: "eager" }]
     };
     var s = document.createElement("script");
     s.type = "speculationrules";
@@ -65,11 +69,17 @@
     a.addEventListener("mouseleave", function () { clearTimeout(t); }, { once: true });
   }, { passive: true });
 
-  // the bottom bar pages (Home, Shop, Player): fetched when the phone has nothing else to do
-  var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
+  // once this page is on screen: the bottom bar pages first, then every link of the page and every page of the
+  // site, one at a time (a few hundred KB in all, no images), so the next tap finds the page already here
+  var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); };
   addEventListener("load", function () {
     idle(function () {
-      document.querySelectorAll("#look-dock a[href], #look-home[href], .look-dock-menu a[href]").forEach(function (a) { warm(target(a)); });
+      var queue = [];
+      var add = function (p) { if (p && !done[p] && queue.indexOf(p) < 0) queue.push(p); };
+      document.querySelectorAll("#look-dock a[href], #look-home[href], .look-dock-menu a[href]").forEach(function (a) { add(target(a)); });
+      document.querySelectorAll("a[href]").forEach(function (a) { add(target(a)); });
+      PAGES.forEach(function (p) { if (p !== location.pathname) add(p); });
+      (function next() { if (!queue.length) return; warm(queue.shift()); setTimeout(next, 120); })();
     });
   }, { once: true });
 })();

@@ -72,7 +72,7 @@
   document.head.appendChild(css);
   // next page fetched before the finger leaves the screen (see look-fast-nav.js)
   var fast = document.createElement("script");
-  fast.src = "/look-fast-nav.js?v=1";
+  fast.src = "/look-fast-nav.js?v=2";
   fast.async = true;
   document.head.appendChild(fast);
 
