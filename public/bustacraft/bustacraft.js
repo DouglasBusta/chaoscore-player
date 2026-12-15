@@ -76,7 +76,7 @@
     if (order === "upd") shown.sort((a, b) => String(b.p.updated || "").localeCompare(String(a.p.updated || "")) || b.i - a.i);
     $("#plugin-grid").innerHTML = shown.map(({ p }) => `
       <button class="card" type="button" data-open="${p.id}">
-        <img src="/bustacraft/covers/${p.id}.jpg" alt="${p.name}" loading="lazy">
+        <img src="/bustacraft/covers/${p.id}.jpg?v=20261215" alt="${p.name}" loading="lazy">
         <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3><div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
       </button>`).join("");
   }
@@ -92,7 +92,7 @@
     panel.className = "detail";
     panel.innerHTML = `
       <button type="button" class="detail-close" data-close-detail aria-label="Chiudi"></button>
-      <img src="/bustacraft/img/${id}.jpg" alt="${p.name}">
+      <img src="/bustacraft/img/${id}.jpg?v=20261215" alt="${p.name}">
       <div>
         <p class="sticker">${p.kind.toUpperCase()}</p>
         <h3 class="chrome">${p.name.replace("BustaCraft ", "").toUpperCase()}</h3>
