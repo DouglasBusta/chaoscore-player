@@ -3535,5 +3535,41 @@ setMessage(
 
   <script src="/look-auth-gate.js?v=2"></script>
   <script src="/look-instagram-follow.js?v=1"></script>
+
+  <script>
+    // chi è già iscritto e non ha ancora scelto: una volta sola gli chiediamo se vuole la newsletter (consenso esplicito)
+    (function () {
+      const ask = async () => {
+        const client = window.lookAccount;
+        if (!client || document.getElementById("nl-ask")) return;
+        const { data } = await client.auth.getUser().catch(() => ({ data: null }));
+        const user = data?.user;
+        if (!user || typeof user.user_metadata?.newsletter === "boolean") return;
+        const box = document.createElement("div");
+        box.id = "nl-ask";
+        box.innerHTML = '<p><b>Vuoi sapere quando esce un nuovo pezzo?</b> Ti mando una mail con il link per ascoltarlo, e quando c\'è un drop nello shop. Niente altro, e puoi toglierla quando vuoi.</p>' +
+          '<div><button type="button" data-nl="1">Sì, avvisami</button><button type="button" data-nl="0">No grazie</button></div>';
+        Object.assign(box.style, { margin: "0 0 22px", padding: "16px 18px", borderRadius: "18px", border: "1px solid rgba(255,42,79,.45)",
+          background: "rgba(40,4,14,.72)", lineHeight: "1.5", fontSize: ".92rem" });
+        box.querySelectorAll("button").forEach((b) => Object.assign(b.style, { marginRight: "8px", marginTop: "10px", padding: "10px 14px", borderRadius: "999px",
+          border: "1px solid rgba(231,224,210,.3)", background: b.dataset.nl === "1" ? "#ff2a4f" : "transparent", color: "#fff", font: "inherit", fontWeight: "700", cursor: "pointer" }));
+        box.addEventListener("click", async (e) => {
+          const b = e.target.closest("button[data-nl]");
+          if (!b) return;
+          const yes = b.dataset.nl === "1";
+          box.querySelectorAll("button").forEach((x) => (x.disabled = true));
+          const patch = yes ? { newsletter: true, newsletter_consent_at: new Date().toISOString(), newsletter_source: "home-ask" } : { newsletter: false };
+          const { error } = await client.auth.updateUser({ data: patch });
+          box.querySelector("p").textContent = error ? "Non sono riuscito a salvare, riprova dal tuo account." :
+            yes ? "Fatto: ti scrivo quando esce qualcosa." : "Ok, niente mail. Puoi cambiarlo dal tuo account.";
+          box.querySelector("div").remove();
+          setTimeout(() => box.remove(), 4000);
+        });
+        const hero = document.querySelector("main .hero");
+        if (hero) hero.before(box); else document.body.prepend(box);
+      };
+      if (document.readyState === "complete") setTimeout(ask, 1200); else addEventListener("load", () => setTimeout(ask, 1200));
+    })();
+  </script>
 </body>
 </html>

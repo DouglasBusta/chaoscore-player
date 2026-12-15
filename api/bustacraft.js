@@ -9,6 +9,8 @@
 //   GET  admin-requests / POST admin-decide {id,approve}  (owner only)
 //   GET  downloads?platform=mac-arm64|mac-x64|win-x64|linux-x64  (login)  what Busta Hub installs, with signed links
 //   GET  file?n=&e=&s=                                    signed link -> 302 to the private GitHub release file
+//   GET  newsletter-count / POST newsletter-send {subject,title,text,link,linkLabel,image,test}  (owner only)
+//   GET|POST unsubscribe?u=&t=                            signed link in every newsletter email
 import {
   CATALOG, PLUGIN_IDS, FREE_IDS, productById, priceCart, expandProducts, signLicense, newLicenseCode,
   db, userFromRequest, isOwner, fulfilOrder, mailCodes
@@ -17,6 +19,7 @@ import Stripe from "stripe";
 import { checkoutExtras } from "./_lib/sale.js";
 import crypto from "node:crypto";
 import { PACKAGES, PACKAGES_VERSION } from "./_lib/packages.js";
+import { subscribers, sendDrop, unsubscribe } from "./_lib/newsletter.js";
 
 // Plugin files live in a private GitHub release. Busta Hub gets links to ?a=file signed for 24 hours;
 // that action swaps a valid link for GitHub's own short-lived download URL.
@@ -192,6 +195,17 @@ export default async function handler(req, res) {
     }
 
     // ---------------------------------------------------------------- logged-in actions
+    if (action === "unsubscribe") {
+      const ok = await unsubscribe(req.query?.u, String(req.query?.t || ""));
+      if (req.method === "POST") return send(res, ok ? 200 : 400, { ok }); // one-click from the mail app
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.status(ok ? 200 : 400).send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newsletter</title><body style="margin:0;background:#070107;color:#f4e9ec;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px">
+<div><h1 style="font-size:24px">${ok ? "Fatto: niente più email." : "Link non valido."}</h1>
+<p style="opacity:.7">${ok ? "Non riceverai più le email dei nuovi pezzi e dei drop. Puoi riattivarle dal tuo account." : "Prova a disiscriverti dal tuo account su lookapp.org."}</p>
+<p><a style="color:#ff5a76" href="/account">Il mio account</a></p></div></body>`);
+    }
+
     const user = await userFromRequest(req);
     const needUser = () => { if (!user) { send(res, 401, { ok: false, error: "Accedi al tuo account" }); return false; } return true; };
 
@@ -275,6 +289,25 @@ export default async function handler(req, res) {
       await mailCodes(request.email, [gift], "La tua richiesta BustaCraft è stata approvata", `gift-${request.id}`);
       await db(pendingPath, { method: "PATCH", body: JSON.stringify({ status: "approved", decided_at: new Date().toISOString() }) });
       return send(res, 200, { ok: true, code });
+    }
+
+    if (action === "newsletter-count") {
+      if (!needUser()) return;
+      if (!isOwner(user)) return send(res, 403, { ok: false, error: "Solo il proprietario" });
+      return send(res, 200, { ok: true, count: (await subscribers()).length });
+    }
+
+    if (action === "newsletter-send" && req.method === "POST") {
+      if (!needUser()) return;
+      if (!isOwner(user)) return send(res, 403, { ok: false, error: "Solo il proprietario" });
+      const b = req.body || {};
+      const message = { subject: String(b.subject || "").slice(0, 150), title: String(b.title || "").slice(0, 150), text: String(b.text || "").slice(0, 4000),
+        link: /^https:\/\//.test(String(b.link || "")) ? String(b.link) : "", linkLabel: String(b.linkLabel || "").slice(0, 40),
+        image: /^https:\/\//.test(String(b.image || "")) ? String(b.image) : "" };
+      // a test goes only to the owner; the real send to everyone who asked for it
+      const list = b.test ? [{ id: user.id, email: user.email }] : await subscribers();
+      const sent = await sendDrop(message, list);
+      return send(res, 200, { ok: true, sent, test: !!b.test });
     }
 
     if (action === "downloads") {

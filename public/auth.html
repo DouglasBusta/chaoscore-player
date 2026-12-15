@@ -448,6 +448,13 @@
       width: 100%;
     }
 
+    #signup-extra { display: grid; gap: 0; margin-bottom: 16px; }
+    #signup-extra.hidden { display: none; }
+    #signup-extra > label { margin: 0 0 7px; }
+    #signup-extra .optional { opacity: .6; font-weight: 400; text-transform: none; letter-spacing: 0; }
+    #signup-extra .field-note { margin: 6px 0 14px; font-size: 12px; line-height: 1.45; opacity: .62; }
+    #signup-extra .newsletter-consent { margin: 0; }
+
     #legal-consent-wrap {
       margin-top: 0;
       margin-bottom: 16px;
@@ -523,6 +530,19 @@
         <div class="password-field">
           <input id="confirm" type="password" autocomplete="new-password">
           <button class="password-toggle" type="button" data-target="confirm">Show</button>
+        </div>
+      </div>
+
+      <div id="signup-extra">
+        <label for="recovery-phone">Numero di telefono <span class="optional">(facoltativo)</span></label>
+        <input id="recovery-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567">
+        <p class="field-note">Solo per riconoscerti e farti rientrare se un giorno non hai più accesso alla tua email. Non lo usiamo per altro.</p>
+        <div class="legal-consent newsletter-consent">
+          <input id="newsletter-consent" type="checkbox">
+          <label for="newsletter-consent">
+            Avvisami per email quando esce un nuovo pezzo di Douglas Busta o un drop dello shop
+            (da drop@lookapp.org). Facoltativo: puoi disiscriverti in qualsiasi momento.
+          </label>
         </div>
       </div>
 
@@ -639,6 +659,7 @@
       loginTab.classList.toggle("active", !isSignup);
 
       confirmWrap.classList.toggle("hidden", !isSignup);
+      document.getElementById("signup-extra").classList.toggle("hidden", !isSignup);
       confirm.required = isSignup;
 
       mainAction.textContent = isSignup ? "Create Account" : "Log In";
@@ -711,6 +732,15 @@
         return;
       }
 
+      // telefono facoltativo per il recupero dell'account: solo cifre, spazi e un + iniziale
+      const recoveryPhone = (document.getElementById("recovery-phone").value || "").trim();
+      if (mode === "signup" && recoveryPhone && !/^\+?[0-9][0-9 ]{6,18}$/.test(recoveryPhone)) {
+        setMessage("Il numero di telefono non sembra giusto: usa solo cifre, con il prefisso (es. +39 333 123 4567), oppure lascialo vuoto.");
+        return;
+      }
+      // newsletter: consenso separato dai Termini, mai spuntato in automatico (GDPR)
+      const newsletter = document.getElementById("newsletter-consent").checked;
+
       mainAction.disabled = true;
       mainAction.textContent = mode === "signup" ? "Creating..." : "Logging in...";
 
@@ -722,7 +752,13 @@
             email: userEmail,
             password: userPassword,
             options: {
-              emailRedirectTo: window.location.origin + safeNext
+              emailRedirectTo: window.location.origin + safeNext,
+              data: {
+                recovery_phone: recoveryPhone ? recoveryPhone.replace(/\s+/g, " ") : null,
+                newsletter,
+                newsletter_consent_at: newsletter ? new Date().toISOString() : null,
+                newsletter_source: newsletter ? "signup" : null
+              }
             }
           });
         } else {

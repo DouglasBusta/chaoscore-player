@@ -749,6 +749,19 @@
     </section>
 
     <section class="grid">
+      <article class="card" id="prefs-card">
+        <h2>Email e recupero</h2>
+        <label class="prefs-check">
+          <input id="prefs-newsletter" type="checkbox">
+          <span>Avvisami per email quando esce un nuovo pezzo di Douglas Busta o un drop dello shop (da drop@lookapp.org). Puoi toglierlo quando vuoi.</span>
+        </label>
+        <label class="prefs-label" for="prefs-phone">Numero di telefono per il recupero <span>(facoltativo)</span></label>
+        <input id="prefs-phone" class="prefs-input" type="tel" autocomplete="tel" inputmode="tel" placeholder="+39 333 123 4567">
+        <p class="prefs-note">Serve solo a riconoscerti e farti rientrare se perdi l'accesso alla tua email.</p>
+        <button id="prefs-save" class="pill" type="button">Salva</button>
+        <div id="prefs-msg" class="prefs-msg"></div>
+      </article>
+
       <article class="card">
         <h2>Saved Files</h2>
         <div id="saved-files-list" class="empty">Loading saved files...</div>
@@ -1704,5 +1717,43 @@ avatarDisplay.src = profile?.avatar_url || defaultAvatarUrl(displayName);
 
   <script src="/look-auth-gate.js?v=2"></script>
   <script src="/look-instagram-follow.js?v=1"></script>
+
+  <style>
+    #prefs-card .prefs-check { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; font-size: .9rem; margin: 6px 0 16px; cursor: pointer; }
+    #prefs-card .prefs-check input { width: 18px; height: 18px; flex: none; margin-top: 2px; accent-color: #ff2a4f; }
+    #prefs-card .prefs-label { display: block; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: 6px; }
+    #prefs-card .prefs-label span { text-transform: none; letter-spacing: 0; opacity: .7; }
+    #prefs-card .prefs-input { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(231,224,210,.24); background: rgba(255,255,255,.05); color: inherit; font: inherit; }
+    #prefs-card .prefs-note { font-size: .78rem; opacity: .6; line-height: 1.45; margin: 6px 0 14px; }
+    #prefs-card .prefs-msg { margin-top: 10px; font-size: .85rem; min-height: 1.2em; }
+  </style>
+  <script>
+    // preferenze dell'account: newsletter (consenso separato, con data) e telefono di recupero, nei metadati utente
+    (function () {
+      const box = document.getElementById("prefs-card");
+      if (!box || typeof bustaSupabase === "undefined") return;
+      const nl = document.getElementById("prefs-newsletter"), phone = document.getElementById("prefs-phone");
+      const msg = document.getElementById("prefs-msg"), save = document.getElementById("prefs-save");
+      bustaSupabase.auth.getUser().then(({ data }) => {
+        const m = data?.user?.user_metadata || {};
+        nl.checked = m.newsletter === true;
+        phone.value = m.recovery_phone || "";
+      });
+      save.addEventListener("click", async () => {
+        const p = phone.value.trim();
+        if (p && !/^\+?[0-9][0-9 ]{6,18}$/.test(p)) { msg.textContent = "Numero non valido: solo cifre, con il prefisso (es. +39 333 123 4567)."; return; }
+        save.disabled = true; msg.textContent = "Salvo...";
+        const { data: cur } = await bustaSupabase.auth.getUser();
+        const was = cur?.user?.user_metadata || {};
+        const on = nl.checked;
+        const patch = { recovery_phone: p ? p.replace(/\s+/g, " ") : null, newsletter: on };
+        if (on && was.newsletter !== true) { patch.newsletter_consent_at = new Date().toISOString(); patch.newsletter_source = "account"; }
+        if (!on && was.newsletter === true) patch.newsletter_unsubscribed_at = new Date().toISOString();
+        const { error } = await bustaSupabase.auth.updateUser({ data: patch });
+        save.disabled = false;
+        msg.textContent = error ? "Non salvato: " + error.message : "Salvato.";
+      });
+    })();
+  </script>
 </body>
 </html>

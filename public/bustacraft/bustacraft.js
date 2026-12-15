@@ -186,7 +186,7 @@
           await onLogin();
         }
       } catch (error) {
-        message(error.code === "invalid_credentials" ? "Email o password non riconosciute. Puoi usare il link di accesso via email per il tuo account LookApp." : error.message || "Accesso non disponibile.");
+        message(error.code === "invalid_credentials" ? "Email o password non riconosciute. Se non ricordi la password premi \"Mandami un link per entrare\"." : error.message || "Accesso non disponibile.");
       } finally { if (submit) submit.disabled = false; }
     };
   }
@@ -224,6 +224,41 @@
       ${r.message ? `<div>${escapeHtml(r.message)}</div>` : ""}
       ${r.status === "pending" ? `<div class="row"><button class="key lime small" data-decide="${r.id}" data-approve="1" type="button">Approva e sblocca</button><button class="key small" data-decide="${r.id}" data-approve="0" type="button">Rifiuta</button></div>` : r.license_code ? `<code>${r.license_code}</code>` : ""}</div>`).join("") || "<p>Nessuna richiesta.</p>");
     if (sharedRequest) $("#owner-panel").scrollIntoView({ block: "center" });
+    renderNewsletter();
+  }
+  // newsletter "drop": a new song or a shop drop to everyone who asked for it (from drop@lookapp.org)
+  async function renderNewsletter() {
+    const box = document.createElement("div");
+    box.className = "req newsletter";
+    box.innerHTML = `<h3>Newsletter drop</h3>
+      <p class="fineprint" id="nl-count">Conto gli iscritti...</p>
+      <label class="field">Oggetto della mail<input name="subject" maxlength="150" placeholder="Nuovo pezzo: TITOLO"></label>
+      <label class="field">Titolo<input name="title" maxlength="150" placeholder="TITOLO è fuori"></label>
+      <label class="field">Testo<textarea name="text" rows="4" maxlength="4000" placeholder="Due righe sul pezzo..."></textarea></label>
+      <label class="field">Link per ascoltare<input name="link" type="url" placeholder="https://..."></label>
+      <label class="field">Scritta del tasto<input name="linkLabel" maxlength="40" placeholder="Ascolta ora"></label>
+      <label class="field">Immagine (link, facoltativa)<input name="image" type="url" placeholder="https://.../copertina.jpg"></label>
+      <div class="row"><button class="key small" type="button" data-nl="test">Manda una prova a me</button><button class="key lime small" type="button" data-nl="all" disabled>Invia a tutti</button></div>
+      <p class="message" id="nl-msg"></p>`;
+    $("#owner-panel").append(box);
+    const count = await api("newsletter-count");
+    $("#nl-count", box).textContent = count.ok ? `Iscritti alla newsletter: ${count.count}` : count.error;
+    const read = () => Object.fromEntries(["subject", "title", "text", "link", "linkLabel", "image"].map((n) => [n, box.querySelector(`[name=${n}]`).value.trim()]));
+    let tested = "";
+    box.querySelectorAll("input, textarea").forEach((el) => el.addEventListener("input", () => { $("[data-nl=all]", box).disabled = JSON.stringify(read()) !== tested; }));
+    box.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-nl]");
+      if (!b) return;
+      const m = read(), msg = $("#nl-msg", box), all = b.dataset.nl === "all";
+      if (!m.subject || !m.title) { msg.textContent = "Servono almeno oggetto e titolo."; return; }
+      if (all && !confirm(`Mandare "${m.subject}" a ${count.count || "tutti gli"} iscritti? Non si può annullare.`)) return;
+      b.disabled = true; msg.textContent = all ? "Invio in corso..." : "Mando la prova...";
+      const d = await api("newsletter-send", { method: "POST", body: JSON.stringify({ ...m, test: !all }) });
+      b.disabled = false;
+      if (!d.ok) { msg.textContent = d.error; return; }
+      if (!all) { tested = JSON.stringify(m); $("[data-nl=all]", box).disabled = false; msg.textContent = "Prova inviata alla tua email: controllala, poi puoi inviare a tutti."; }
+      else { msg.textContent = `Inviata a ${d.sent} iscritti.`; $("[data-nl=all]", box).disabled = true; tested = ""; }
+    });
   }
   const params = new URLSearchParams(location.search);
   const sharedRequest = params.get("request");
