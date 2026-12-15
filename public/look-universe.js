@@ -204,24 +204,56 @@ if (renderer) {
 
   let mx = 0, my = 0, scroll = 0, raf = null, lost = false, previous = performance.now();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  addEventListener("pointermove", (e) => { mx = e.clientX / Math.max(1, innerWidth) - .5; my = e.clientY / Math.max(1, innerHeight) - .5; }, { passive: true });
+  // computers: the mouse moves the sky; phones: the gyroscope (tilt the phone and the universe follows)
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { mx = e.clientX / Math.max(1, innerWidth) - .5; my = e.clientY / Math.max(1, innerHeight) - .5; } }, { passive: true });
+  let tilt0 = null;
+  const onTilt = (e) => {
+    if (e.beta == null || e.gamma == null) return;
+    const landscape = Math.abs(screen.orientation?.angle ?? window.orientation ?? 0) === 90;
+    const x = landscape ? e.beta : e.gamma, y = landscape ? -e.gamma : e.beta;
+    if (!tilt0) tilt0 = { x, y };                       // the way the phone is held at first is "straight"
+    tilt0.x += (x - tilt0.x) * .004; tilt0.y += (y - tilt0.y) * .004;   // and slowly re-centres if you change grip
+    mx = Math.max(-.5, Math.min(.5, (x - tilt0.x) / 50));
+    my = Math.max(-.5, Math.min(.5, (y - tilt0.y) / 50));
+    schedule();
+  };
+  const startTilt = () => addEventListener("deviceorientation", onTilt, { passive: true });
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    // iPhone: Safari asks once, and only after a tap on the page
+    const ask = () => { DeviceOrientationEvent.requestPermission().then((r) => { if (r === "granted") startTilt(); }).catch(() => {}); };
+    addEventListener("touchend", ask, { once: true, passive: true });
+  } else if (typeof DeviceOrientationEvent !== "undefined") startTilt();
   const updateScroll = () => { scroll = Math.max(0, Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))); };
-  // while the finger is on the screen or the page scrolls, the GPU belongs to the page: the sky waits
-  let busyUntil = 0;
-  const busy = () => { busyUntil = performance.now() + 220; };
-  addEventListener("scroll", () => { updateScroll(); if (light) busy(); }, { passive: true });
-  if (light) { addEventListener("touchstart", busy, { passive: true }); addEventListener("touchmove", busy, { passive: true }); }
+  // the sky follows the page while it scrolls (on phones too): scrolling wakes the loop up
+  addEventListener("scroll", () => { updateScroll(); schedule(); }, { passive: true });
 
   const covered = () => document.documentElement.classList.contains("look-frame-open"); // another page is over this one
   const schedule = () => { if (raf === null && !document.hidden && !lost && !covered()) raf = requestAnimationFrame(frame); };
   addEventListener("look-frame-change", () => { previous = performance.now(); schedule(); });
   const suspend = () => { if (raf !== null) cancelAnimationFrame(raf); raf = null; };
+  // sharpness: phones get their real pixels (up to 2x), computers up to 1.5x; if frames get slow the quality
+  // steps down by itself (and back up when there is room), so the page never stutters
+  const maxRatio = Math.min(devicePixelRatio || 1, light || small ? 2 : 1.5);
+  const steps = [maxRatio, maxRatio * .8, maxRatio * .65, Math.max(1, maxRatio * .5)].filter((v, i, a) => i === 0 || v < a[i - 1] - .05);
+  let quality = 0, slow = 0, fast = 0;
+  // the canvas is as tall as the screen without the address bar: on iPhone the bar coming and going changes
+  // innerHeight at every scroll, and resizing the drawing buffer each time made the sky flicker and cost a frame
+  let tallest = 0, lastW = 0;
   const resize = () => {
-    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), ratio = light ? 1 : Math.min(devicePixelRatio || 1, small ? 1.25 : 1.5);
+    const w = Math.max(1, innerWidth);
+    if (w !== lastW) { tallest = 0; lastW = w; }
+    tallest = Math.max(tallest, innerHeight);   // grows once when the bar hides, then stays
+    const h = Math.max(1, Math.round(light ? tallest : innerHeight)), ratio = steps[quality];
+    canvas.style.height = h + "px";
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
+    const size = renderer.getSize(new THREE.Vector2());
+    if (size.x !== w || size.y !== h) renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     updateScroll(); schedule();
+  };
+  const tune = (ms) => {
+    if (ms > (light ? 40 : 24)) { fast = 0; if (++slow > 20 && quality < steps.length - 1) { quality++; slow = 0; resize(); } }
+    else if (ms < (light ? 24 : 14)) { slow = 0; if (++fast > 240 && quality > 0) { quality--; fast = 0; resize(); } }
   };
   const turned = KIND === "butterfly" || KIND === "nebula" || KIND === "elliptical";
   const draw = () => {
@@ -229,11 +261,12 @@ if (renderer) {
     for (const b of billboards) b.quaternion.copy(object.quaternion).invert().multiply(camera.quaternion);
     renderer.render(scene, camera);
   };
-  let lastDraw = 0;
+  let lastDraw = 0, baseY = 0, lastBase = 0;
   function frame(now) {
     raf = null;
     if (document.hidden || lost) return;
-    if (light && (now < busyUntil || now - lastDraw < 32)) { schedule(); return; } // 30 fps, and still while touching
+    if (light && now - lastDraw < 30) { schedule(); return; } // phones: about 30 fps
+    if (lastDraw && !still && now - lastDraw < 1000) tune(now - lastDraw);
     lastDraw = now;
     const dt = Math.max(0, Math.min(.05, (now - previous) / 1000));
     previous = now;
@@ -243,15 +276,18 @@ if (renderer) {
       stars.rotation.y += dt * .004;
       const k = 1 - Math.exp(-dt * 2.4); // damped follow, smooth at 60 and 120 Hz alike
       camera.position.x += (cx0 + mx * 140 - camera.position.x) * k;
-      camera.position.y += (cy0 - my * 90 - scroll * 160 - camera.position.y) * k;
+      camera.position.y += (cy0 - my * 90 - camera.position.y + baseY) * k;
     }
+    // scroll moves the camera at once (no lag): the sky slides with the page under the finger
+    camera.position.y += (baseY = -scroll * 160) - lastBase; lastBase = baseY;
     draw();
     if (!still) schedule();
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) suspend(); else { previous = performance.now(); schedule(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) suspend(); else { previous = performance.now(); lastDraw = 0; schedule(); } });
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; suspend(); });
   canvas.addEventListener("webglcontextrestored", () => { lost = false; resize(); });
   addEventListener("resize", resize);
+  if (location.search.includes("skydebug")) window.__sky = { camera, get quality() { return steps[quality]; }, get frames() { return lastDraw; }, get scroll() { return scroll; }, get base() { return baseY; } }; // test hook
   resize();
   draw();
   canvas.classList.add("on");

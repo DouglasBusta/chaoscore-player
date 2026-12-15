@@ -9,7 +9,7 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="/look-theme.js?v=11"></script>
+  <script src="/look-theme.js?v=12"></script>
   <script src="/look-player.js?v=11" defer></script>
   <link rel="icon" type="image/png" sizes="64x64" href="/busta-files-face.png">
   <title>LOOK APP — Douglas Busta: Busta Files, #chaoscore, shop e plugin BustaCraft</title>
@@ -403,10 +403,17 @@
         grid-template-columns: 1fr;
       }
 
+      /* phone: one row, seal and title on the left, account (or log in / sign up) on the right */
       .topbar {
-        align-items: flex-start;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
       }
+      .topbar .agency { min-width: 0; flex: 1; }
+      .topbar .seal { flex: none; }
+      .topbar .agency > div:last-child { min-width: 0; line-height: 1.35; }
+      .topbar .auth-actions { flex: none; flex-wrap: nowrap; }
+      .topbar .auth-btn { padding: 9px 10px; font-size: .64rem; letter-spacing: .08em; }
 
       .hero::before {
         right: -54px;

@@ -63,10 +63,18 @@
   window.__lookTheme = { skin: skin, season: season, page: page, maxOff: MAX_OFF, saleEnd: saleEnd };
   // both skins get the same rules (Home button, bottom bar on phones, player); only the look changes
 
+  // dark from the very first frame: the stylesheet arrives a moment later and the page would flash white
+  if (skin === "neon") { root.style.backgroundColor = "#070107"; root.style.colorScheme = "dark"; }
+
   var css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/look-theme.css?v=9";
+  css.href = "/look-theme.css?v=10";
   document.head.appendChild(css);
+  // next page fetched before the finger leaves the screen (see look-fast-nav.js)
+  var fast = document.createElement("script");
+  fast.src = "/look-fast-nav.js?v=1";
+  fast.async = true;
+  document.head.appendChild(fast);
 
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   // phones, tablets and the LOOK APP app: lighter effects (no blur on boxes, lighter snow, fewer recalcs) so taps stay instant
@@ -125,7 +133,7 @@
     if (skin !== "neon" || framed) return;
     var s = document.createElement("script");
     s.type = "module";
-    s.src = "/look-universe.js?v=4";
+    s.src = "/look-universe.js?v=5";
     document.head.appendChild(s);
   }
 

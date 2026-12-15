@@ -1,3 +1,13 @@
+/* page to page like an app: the old page stays until the new one is drawn, then a quick fade
+   (cross-document View Transitions: Safari 18.2+, Chrome 126+; older browsers just switch) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+/* the sky and the bottom bar stay in place across pages instead of fading with them */
+#look-universe { view-transition-name: look-sky; }
+#look-dock { view-transition-name: look-dock; }
+::view-transition-group(look-sky), ::view-transition-group(look-dock) { animation-duration: 0s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
 /* LOOK APP theme layer. Loaded by /look-theme.js on every page.
    html[data-skin="neon"]   red neon universe behind everything, glass panels (look-glass), same accents everywhere
    html[data-season="xmas"] Christmas: lights + discounts banner, snow, gift labels                              */
@@ -294,7 +304,8 @@ html.look-player-full #look-home.look-home-pill { opacity: 0; pointer-events: no
   html.look-dock-on body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
   html.look-dock-on #look-home.look-home-pill { display: none !important; }
   html.look-dock-on body:has(#look-home.look-home-pill) { padding-top: 0 !important; }
-  html.look-dock-on [data-look-instagram-follow] { bottom: max(calc(78px + env(safe-area-inset-bottom, 0px)), var(--look-player-space, 0px)) !important; }
+  /* phone: the Instagram pill sits at the end of the page instead of floating over buttons and text */
+  html.look-dock-on [data-look-instagram-follow] { position: static !important; display: flex !important; width: fit-content; margin: 22px auto 10px !important; }
   html.look-player-full #look-dock { opacity: 0; pointer-events: none; }
 }
 
