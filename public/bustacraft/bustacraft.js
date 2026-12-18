@@ -23,6 +23,8 @@
     uayyay: ["Il basso che parla: un solo pallino su uno schermo e il suono dice “uay” e “yay”.<span class=\"en\" lang=\"en\">The bass that talks: one dot on one screen and the sound says “uay” and “yay”.</span>", ["Una sola automazione (UaYYaY): “uay” nella metà bassa, “yay” nella metà alta", "Pallino X/Y: vocale e apertura della bocca", "Sette effetti in catena: grani, filtro armonico, vocale, accordo, dinamica a 3 bande, armoniche, drive", "Vista Avanzate: tutti gli effetti affiancati, con quello che fanno in tempo reale"]],
     deruin: ["Ripara le registrazioni rovinate: quattro strumenti di restauro in un plugin solo, ognuno si accende solo quando serve.<span class=\"en\" lang=\"en\">Repairs ruined recordings: four restoration tools in one plugin, each switched on only when you need it.</span>", ["DeDistortion: ricostruisce i picchi tagliati dal clipping", "Declick: toglie click, schiocchi di bocca e crepitii", "Deplosive: toglie i colpi d'aria di P e B senza svuotare la voce", "Debleed: toglie il suono rientrato nel microfono, preciso con il sidechain", "I moduli spenti non usano né CPU né memoria"]],
     reconstructor: ["Ripara gli stacchi nel beat: dove un suono si interrompe per un export o un taglio sbagliato, l'onda viene ricostruita e il buco non si sente più.<span class=\"en\" lang=\"en\">Repairs breaks in a beat: where a sound cuts out because of a bad export or edit, the wave is rebuilt and the hole is gone.</span>", ["Impara dal pezzo: ritrova lo stesso momento del loop e lo usa per ricostruire", "Senza ripetizioni continua l'onda dai due lati, rumore compreso", "Lascia stare le pause vere, i gate e le note staccate", "Mostra cosa ha ricostruito e da dove l'ha imparato"]],
+    boia: ["Il distorsore di BustaCraft: cinque saturazioni analogiche, dal calore del nastro alla cattiveria di un pentodo spinto.<span class=\"en\" lang=\"en\">BustaCraft's distortion: five analog saturations, from the warmth of tape to the nastiness of a pushed pentode.</span>", ["Nastro, Console, Trasformatore, Valvola, Pentodo", "PUNISCI: +20 dB di drive in un colpo", "Auto: il volume resta uguale, cambia solo il colore", "Low Cut con Thump, Tono e High Cut", "Curva e armoniche che si vedono in tempo reale"]],
+    delaykid: ["Il delay di BustaCraft: cinque macchine dell'eco in una, a tempo con il tuo progetto.<span class=\"en\" lang=\"en\">BustaCraft's delay: five echo machines in one, in time with your project.</span>", ["Digitale, Nastro, Secchio, Lo-Fi, Spazio", "Singolo, Doppio e Ping-Pong, con lo Swing", "Filtri, saturazione e wobble dentro il giro delle ripetizioni", "Ducking: le eco si abbassano mentre suoni"]],
     restoration: ["Tutto per salvare un audio rovinato, a meno della metà: DeRuin, UnEcho e ReConstructor insieme.<span class=\"en\" lang=\"en\">Everything to save ruined audio, for less than half: DeRuin, UnEcho and ReConstructor together.</span>", ["DeRuin: picchi tagliati, click, colpi d'aria, rientri nel microfono", "UnEcho: riverbero e rumore delle registrazioni in casa", "ReConstructor: stacchi e buchi nel beat ricostruiti", "Gli aggiornamenti dei tre plugin compresi"]],
   };
 
@@ -84,7 +86,7 @@
     if (order === "upd") shown.sort((a, b) => String(b.p.updated || "").localeCompare(String(a.p.updated || "")) || b.i - a.i);
     $("#plugin-grid").innerHTML = shown.map(({ p }) => `
       <button class="card" type="button" data-open="${p.id}">
-        <img src="/bustacraft/covers/${p.id}.jpg?v=20261218b" alt="${p.name}" loading="lazy">
+        <img src="/bustacraft/covers/${p.id}.jpg?v=20261218c" alt="${p.name}" loading="lazy">
         <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3>${multiHtml(p.id)}<div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
       </button>`).join("");
   }
@@ -100,7 +102,7 @@
     panel.className = "detail";
     panel.innerHTML = `
       <button type="button" class="detail-close" data-close-detail aria-label="Chiudi"></button>
-      <img src="/bustacraft/img/${id}.jpg?v=20261218b" alt="${p.name}">
+      <img src="/bustacraft/img/${id}.jpg?v=20261218c" alt="${p.name}">
       <div>
         <p class="sticker">${p.kind.toUpperCase()}</p>
         <h3 class="chrome">${p.name.replace("BustaCraft ", "").toUpperCase()}</h3>

@@ -174,6 +174,44 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "delaykid-mac-arm64",
+  "product": "delaykid",
+  "name": "BustaCraft - DelayKid",
+  "platform": "mac-arm64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 34017999,
+  "sha256": "2d725ce87186b7561265058e19210b554a5c3b0ce75a1d27f4ee0e7a4ed6f325",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-delaykid-mac-arm64.zip"
+  ]
+ },
+ {
+  "id": "boia-mac-arm64",
+  "product": "boia",
+  "name": "BustaCraft - BOIA",
+  "platform": "mac-arm64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 34044287,
+  "sha256": "bdda180dad1b40d1e109257f8255a445ece48b646b4ff5769d7f77f1e4e72726",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-boia-mac-arm64.zip"
+  ]
+ },
+ {
   "id": "reconstructor-mac-arm64",
   "product": "reconstructor",
   "name": "BustaCraft - ReConstructor",
@@ -497,6 +535,44 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "delaykid-mac-x64",
+  "product": "delaykid",
+  "name": "BustaCraft - DelayKid",
+  "platform": "mac-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 35008664,
+  "sha256": "4914724be57a1d1d4e549d2590846d4c230a34b5d8241c6e39c01a7316f297e7",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-delaykid-mac-x64.zip"
+  ]
+ },
+ {
+  "id": "boia-mac-x64",
+  "product": "boia",
+  "name": "BustaCraft - BOIA",
+  "platform": "mac-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 35044160,
+  "sha256": "3eebdb65622441143b6a9a60f68573066d229074298d4a2157ac7198e4e502a5",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-boia-mac-x64.zip"
+  ]
+ },
+ {
   "id": "reconstructor-mac-x64",
   "product": "reconstructor",
   "name": "BustaCraft - ReConstructor",
@@ -811,6 +887,42 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "delaykid-win-x64",
+  "product": "delaykid",
+  "name": "BustaCraft - DelayKid",
+  "platform": "win-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 23860001,
+  "sha256": "c0c68ec9cc14b83cdf7893fe47721eb10744bfc3ca726d886c9d5f0c9f302543",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-delaykid-win-x64.zip"
+  ]
+ },
+ {
+  "id": "boia-win-x64",
+  "product": "boia",
+  "name": "BustaCraft - BOIA",
+  "platform": "win-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 23886112,
+  "sha256": "dbf9068df4fd9669051ff6e7c89d774a10cb73027f639210d28c2f5548371fa7",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-boia-win-x64.zip"
+  ]
+ },
+ {
   "id": "reconstructor-win-x64",
   "product": "reconstructor",
   "name": "BustaCraft - ReConstructor",
@@ -1114,6 +1226,42 @@ export const PACKAGES = [
   "requiresSeparateRuntime": false,
   "assets": [
    "bustacraft-2026.12.10-kickbuster-linux-x64.zip"
+  ]
+ },
+ {
+  "id": "delaykid-linux-x64",
+  "product": "delaykid",
+  "name": "BustaCraft - DelayKid",
+  "platform": "linux-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 24067642,
+  "sha256": "f828ffcbb437be54f4ff7a59c742258262d5f0dc1a8779239a28d931d86f2f82",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-delaykid-linux-x64.zip"
+  ]
+ },
+ {
+  "id": "boia-linux-x64",
+  "product": "boia",
+  "name": "BustaCraft - BOIA",
+  "platform": "linux-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 24111826,
+  "sha256": "dba388ca3d481ff4f3f9555913467d81b317f4a47cfee185369f763268176f73",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-boia-linux-x64.zip"
   ]
  },
  {

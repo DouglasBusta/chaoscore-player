@@ -25,6 +25,8 @@ export const CATALOG = [
   { id: "uayyay",    name: "BustaCraft UaYYaY",     was: 1999, price: 1499, kind: "Talking bass filter" },
   { id: "deruin",    name: "BustaCraft DeRuin",     was: 1499, price: 799,  kind: "Declip · Declick · Deplosive · Debleed" },
   { id: "reconstructor", name: "BustaCraft ReConstructor", was: 1999, price: 999, kind: "Rebuilds breaks and holes" },
+  { id: "boia",      name: "BustaCraft BOIA",       was: 1999, price: 1499, kind: "Analog saturation" },
+  { id: "delaykid",  name: "BustaCraft DelayKid",   was: 1999, price: 1499, kind: "Echo / delay" },
   { id: "total",     name: "BustaCraft Total Bundle", was: 8999, price: 4999, kind: "Every plugin" },
   { id: "restoration", name: "BustaCraft Audio Restoration Bundle", was: 3999, price: 1999, kind: "DeRuin + UnEcho + ReConstructor", bundle: ["deruin", "unecho", "reconstructor"] },
   // free for every account, installed from Busta Hub: vocals + beat only, 320 kbps MP3
