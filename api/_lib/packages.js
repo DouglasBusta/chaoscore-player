@@ -217,9 +217,9 @@ export const PACKAGES = [
   "name": "BustaCraft - ReConstructor",
   "platform": "mac-arm64",
   "kind": "plugin",
-  "version": "2026.12.18",
-  "size": 34028011,
-  "sha256": "ce9daf1f75244425b74eb7f1a7df3209f5a873bf28eb210a37d526056e6caec0",
+  "version": "2026.12.18.2",
+  "size": 34040961,
+  "sha256": "f66b49fe3243b0f1d72bd37c7f9312114c9b588b1872c26d7b373d7080df96bd",
   "formats": [
    "AU",
    "Standalone",
@@ -227,7 +227,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.18-reconstructor-mac-arm64.zip"
+   "bustacraft-2026.12.18.2-reconstructor-mac-arm64.zip"
   ]
  },
  {
@@ -578,9 +578,9 @@ export const PACKAGES = [
   "name": "BustaCraft - ReConstructor",
   "platform": "mac-x64",
   "kind": "plugin",
-  "version": "2026.12.18",
-  "size": 35015954,
-  "sha256": "0794d8d46ffaba043bb31908db77106fd7cb4b7f257647b769e4f88ff67c84d0",
+  "version": "2026.12.18.2",
+  "size": 35032011,
+  "sha256": "ca823e8368f1807d2b11d50016d0f237233e3e8c14f1cbd2cc5255283e5ff696",
   "formats": [
    "AU",
    "Standalone",
@@ -588,7 +588,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.18-reconstructor-mac-x64.zip"
+   "bustacraft-2026.12.18.2-reconstructor-mac-x64.zip"
   ]
  },
  {
@@ -928,16 +928,16 @@ export const PACKAGES = [
   "name": "BustaCraft - ReConstructor",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.18",
-  "size": 23875554,
-  "sha256": "55cee8cea915f431565736d9c6c2a0bfb42a8df55bff9c7f36c1f20eac401331",
+  "version": "2026.12.18.2",
+  "size": 23882356,
+  "sha256": "5c2ae34bc67d8cc12f302948c27f1df0001f5c40eae8e98451887ea0901110b6",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.18-reconstructor-win-x64.zip"
+   "bustacraft-2026.12.18.2-reconstructor-win-x64.zip"
   ]
  },
  {
@@ -1270,16 +1270,16 @@ export const PACKAGES = [
   "name": "BustaCraft - ReConstructor",
   "platform": "linux-x64",
   "kind": "plugin",
-  "version": "2026.12.18",
-  "size": 24071716,
-  "sha256": "4e0cd1a9820307c58db50c8504d5bda69b96767d2aefff143ecb99bdca41a22c",
+  "version": "2026.12.18.2",
+  "size": 24080835,
+  "sha256": "8cfe4d8e4c657fdddb4a4d4cf2ba9483f0ab028a939332b010fbf76165b5de29",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.18-reconstructor-linux-x64.zip"
+   "bustacraft-2026.12.18.2-reconstructor-linux-x64.zip"
   ]
  },
  {
