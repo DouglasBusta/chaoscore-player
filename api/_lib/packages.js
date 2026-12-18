@@ -331,9 +331,9 @@ export const PACKAGES = [
   "name": "BustaCraft Verbero",
   "platform": "mac-arm64",
   "kind": "plugin",
-  "version": "2026.12.10",
-  "size": 71109520,
-  "sha256": "08bd6caee2a53682a8a312bc1e972611eff607f2a4257f0f71dbacc708d686bd",
+  "version": "2026.12.18",
+  "size": 72375823,
+  "sha256": "45318fe41743f66b9a4d3b62af21909f11fefdb2ea4db0f69ce5f6afa9e30dd3",
   "formats": [
    "AU",
    "Standalone",
@@ -341,7 +341,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.10-verbero-mac-arm64.zip"
+   "bustacraft-2026.12.18-verbero-mac-arm64.zip"
   ]
  },
  {
@@ -692,9 +692,9 @@ export const PACKAGES = [
   "name": "BustaCraft Verbero",
   "platform": "mac-x64",
   "kind": "plugin",
-  "version": "2026.12.10",
-  "size": 72706925,
-  "sha256": "9ca980ffb14d29988d61cc62fc5cddc590e21336da076390670e8a50bd4e286f",
+  "version": "2026.12.18",
+  "size": 74132952,
+  "sha256": "04357b0a02e41d51666860f1f6e10b4521a3168dccdcb561402a8229000fe2c5",
   "formats": [
    "AU",
    "Standalone",
@@ -702,7 +702,7 @@ export const PACKAGES = [
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.10-verbero-mac-x64.zip"
+   "bustacraft-2026.12.18-verbero-mac-x64.zip"
   ]
  },
  {
@@ -1036,16 +1036,16 @@ export const PACKAGES = [
   "name": "BustaCraft Verbero",
   "platform": "win-x64",
   "kind": "plugin",
-  "version": "2026.12.10",
-  "size": 47853642,
-  "sha256": "82e865156ba26771f3006b29e94664a4ab64df9c033464c08d762b75863a306b",
+  "version": "2026.12.18",
+  "size": 48382370,
+  "sha256": "2fe5dacd8dc3bcf13c15b56ac798134f9cc7dcd137ab599022bdde68ec39493d",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.10-verbero-win-x64.zip"
+   "bustacraft-2026.12.18-verbero-win-x64.zip"
   ]
  },
  {
@@ -1378,16 +1378,16 @@ export const PACKAGES = [
   "name": "BustaCraft Verbero",
   "platform": "linux-x64",
   "kind": "plugin",
-  "version": "2026.12.10",
-  "size": 48691042,
-  "sha256": "431e73c52ae7f541d709b6cee7fdcc2bd7ce39957831faccccb6b25ca12b4428",
+  "version": "2026.12.18",
+  "size": 49488541,
+  "sha256": "417ae9ac0088d3f95e2487457efa669224bd9ff281770e2aaa48b4221d12a924",
   "formats": [
    "Standalone",
    "VST3"
   ],
   "requiresSeparateRuntime": false,
   "assets": [
-   "bustacraft-2026.12.10-verbero-linux-x64.zip"
+   "bustacraft-2026.12.18-verbero-linux-x64.zip"
   ]
  },
  {
