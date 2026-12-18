@@ -174,6 +174,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "reconstructor-mac-arm64",
+  "product": "reconstructor",
+  "name": "BustaCraft - ReConstructor",
+  "platform": "mac-arm64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 34028011,
+  "sha256": "ce9daf1f75244425b74eb7f1a7df3209f5a873bf28eb210a37d526056e6caec0",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-reconstructor-mac-arm64.zip"
+  ]
+ },
+ {
   "id": "deruin-mac-arm64",
   "product": "deruin",
   "name": "BustaCraft - DeRuin",
@@ -478,6 +497,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "reconstructor-mac-x64",
+  "product": "reconstructor",
+  "name": "BustaCraft - ReConstructor",
+  "platform": "mac-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 35015954,
+  "sha256": "0794d8d46ffaba043bb31908db77106fd7cb4b7f257647b769e4f88ff67c84d0",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-reconstructor-mac-x64.zip"
+  ]
+ },
+ {
   "id": "deruin-mac-x64",
   "product": "deruin",
   "name": "BustaCraft - DeRuin",
@@ -773,6 +811,24 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "reconstructor-win-x64",
+  "product": "reconstructor",
+  "name": "BustaCraft - ReConstructor",
+  "platform": "win-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 23875554,
+  "sha256": "55cee8cea915f431565736d9c6c2a0bfb42a8df55bff9c7f36c1f20eac401331",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-reconstructor-win-x64.zip"
+  ]
+ },
+ {
   "id": "deruin-win-x64",
   "product": "deruin",
   "name": "BustaCraft - DeRuin",
@@ -1058,6 +1114,24 @@ export const PACKAGES = [
   "requiresSeparateRuntime": false,
   "assets": [
    "bustacraft-2026.12.10-kickbuster-linux-x64.zip"
+  ]
+ },
+ {
+  "id": "reconstructor-linux-x64",
+  "product": "reconstructor",
+  "name": "BustaCraft - ReConstructor",
+  "platform": "linux-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 24071716,
+  "sha256": "4e0cd1a9820307c58db50c8504d5bda69b96767d2aefff143ecb99bdca41a22c",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-reconstructor-linux-x64.zip"
   ]
  },
  {

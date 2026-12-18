@@ -24,7 +24,9 @@ export const CATALOG = [
   { id: "kickbuster",name: "BustaCraft KickBuster", was: 1499, price: 670,  kind: "Kick pump / ducker" },
   { id: "uayyay",    name: "BustaCraft UaYYaY",     was: 1999, price: 1499, kind: "Talking bass filter" },
   { id: "deruin",    name: "BustaCraft DeRuin",     was: 1499, price: 799,  kind: "Declip · Declick · Deplosive · Debleed" },
+  { id: "reconstructor", name: "BustaCraft ReConstructor", was: 1999, price: 999, kind: "Rebuilds breaks and holes" },
   { id: "total",     name: "BustaCraft Total Bundle", was: 8999, price: 4999, kind: "Every plugin" },
+  { id: "restoration", name: "BustaCraft Audio Restoration Bundle", was: 3999, price: 1999, kind: "DeRuin + UnEcho + ReConstructor", bundle: ["deruin", "unecho", "reconstructor"] },
   // free for every account, installed from Busta Hub: vocals + beat only, 320 kbps MP3
   { id: "voiceless-demo", name: "BustaCraft Voiceless Demo", was: 0, price: 0, kind: "Free demo", free: true }
 ];
@@ -36,7 +38,7 @@ for (const p of CATALOG) {
   Object.defineProperty(p, "price", { enumerable: true, get: () => (p.free || saleOn() ? sale : p.was) });
 }
 export const FREE_IDS = CATALOG.filter((p) => p.free).map((p) => p.id);
-export const PLUGIN_IDS = CATALOG.filter((p) => p.id !== "total" && !p.free).map((p) => p.id);
+export const PLUGIN_IDS = CATALOG.filter((p) => p.id !== "total" && !p.bundle && !p.free).map((p) => p.id);
 export const productById = (id) => CATALOG.find((p) => p.id === id);
 
 // The products a set of licences unlocks ("total" = every plugin).
@@ -44,6 +46,7 @@ export function expandProducts(products) {
   const set = new Set();
   for (const p of products) {
     if (p === "total") PLUGIN_IDS.forEach((id) => set.add(id));
+    else if (productById(p)?.bundle) productById(p).bundle.forEach((id) => set.add(id)); // smaller bundles (Audio Restoration)
     else if (PLUGIN_IDS.includes(p) || FREE_IDS.includes(p)) set.add(p);
   }
   return [...set].sort();
@@ -59,7 +62,10 @@ export function priceCart(items) {
     return p;
   });
   // The bundle already contains everything: buying it with single plugins only charges the bundle.
-  const chosen = products.some((p) => p.id === "total") ? [productById("total")] : products;
+  let chosen = products.some((p) => p.id === "total") ? [productById("total")] : products;
+  // a smaller bundle already contains its plugins: they are not charged twice
+  const inBundles = new Set(chosen.filter((p) => p.bundle).flatMap((p) => p.bundle));
+  chosen = chosen.filter((p) => p.bundle || !inBundles.has(p.id));
   return { products: chosen, totalCents: chosen.reduce((s, p) => s + p.price, 0) };
 }
 

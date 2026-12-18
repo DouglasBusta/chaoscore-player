@@ -22,10 +22,12 @@
     kickbuster: ["Il pompaggio della cassa senza sidechain: la grancassa batte a tempo e la morsa schiaccia il volume come vuoi tu.<span class=\"en\" lang=\"en\">Kick pumping with no sidechain: the drum hits in time and the vise squeezes the volume the way you want.</span>", ["16 curve pronte, da ridisegnare con i nodi sullo schermo (aggiungi, sposta, piega)", "Due viste: animazione della cassa oppure schermo grande con onda e curva", "A tempo con la DAW o innescato dal sidechain", "Attacco, lunghezza, offset e banda solo sui bassi"]],
     uayyay: ["Il basso che parla: un solo pallino su uno schermo e il suono dice “uay” e “yay”.<span class=\"en\" lang=\"en\">The bass that talks: one dot on one screen and the sound says “uay” and “yay”.</span>", ["Una sola automazione (UaYYaY): “uay” nella metà bassa, “yay” nella metà alta", "Pallino X/Y: vocale e apertura della bocca", "Sette effetti in catena: grani, filtro armonico, vocale, accordo, dinamica a 3 bande, armoniche, drive", "Vista Avanzate: tutti gli effetti affiancati, con quello che fanno in tempo reale"]],
     deruin: ["Ripara le registrazioni rovinate: quattro strumenti di restauro in un plugin solo, ognuno si accende solo quando serve.<span class=\"en\" lang=\"en\">Repairs ruined recordings: four restoration tools in one plugin, each switched on only when you need it.</span>", ["DeDistortion: ricostruisce i picchi tagliati dal clipping", "Declick: toglie click, schiocchi di bocca e crepitii", "Deplosive: toglie i colpi d'aria di P e B senza svuotare la voce", "Debleed: toglie il suono rientrato nel microfono, preciso con il sidechain", "I moduli spenti non usano né CPU né memoria"]],
+    reconstructor: ["Ripara gli stacchi nel beat: dove un suono si interrompe per un export o un taglio sbagliato, l'onda viene ricostruita e il buco non si sente più.<span class=\"en\" lang=\"en\">Repairs breaks in a beat: where a sound cuts out because of a bad export or edit, the wave is rebuilt and the hole is gone.</span>", ["Impara dal pezzo: ritrova lo stesso momento del loop e lo usa per ricostruire", "Senza ripetizioni continua l'onda dai due lati, rumore compreso", "Lascia stare le pause vere, i gate e le note staccate", "Mostra cosa ha ricostruito e da dove l'ha imparato"]],
+    restoration: ["Tutto per salvare un audio rovinato, a meno della metà: DeRuin, UnEcho e ReConstructor insieme.<span class=\"en\" lang=\"en\">Everything to save ruined audio, for less than half: DeRuin, UnEcho and ReConstructor together.</span>", ["DeRuin: picchi tagliati, click, colpi d'aria, rientri nel microfono", "UnEcho: riverbero e rumore delle registrazioni in casa", "ReConstructor: stacchi e buchi nel beat ricostruiti", "Gli aggiornamenti dei tre plugin compresi"]],
   };
 
   // Plugins that are several plugins in one: a small red note on the card and in the panel.
-  const MULTI = { deruin: "4 plug-in in 1!", unecho: "2 plug-in in 1!" };
+  const MULTI = { deruin: "4 plug-in in 1!", unecho: "2 plug-in in 1!", restoration: "3 plugin per il restauro" };
   const multiHtml = (id) => MULTI[id] ? `<span class="multi">${MULTI[id]}</span>` : "";
   let catalog = [];
   const money = (cents) => (cents / 100).toFixed(2).replace(".", ",") + " €";
@@ -47,6 +49,8 @@
   function setCart(next) {
     cart = [...new Set(next)].filter(byId);
     if (cart.includes("total")) cart = ["total"]; // the bundle already contains every plugin
+    // smaller bundles: their plugins are already inside
+    for (const b of catalog.filter((p) => p.bundle && cart.includes(p.id))) cart = cart.filter((id) => !b.bundle.includes(id));
     store.set(cart);
     renderCart();
   }
@@ -80,7 +84,7 @@
     if (order === "upd") shown.sort((a, b) => String(b.p.updated || "").localeCompare(String(a.p.updated || "")) || b.i - a.i);
     $("#plugin-grid").innerHTML = shown.map(({ p }) => `
       <button class="card" type="button" data-open="${p.id}">
-        <img src="/bustacraft/covers/${p.id}.jpg?v=20261218" alt="${p.name}" loading="lazy">
+        <img src="/bustacraft/covers/${p.id}.jpg?v=20261218b" alt="${p.name}" loading="lazy">
         <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3>${multiHtml(p.id)}<div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
       </button>`).join("");
   }
@@ -96,7 +100,7 @@
     panel.className = "detail";
     panel.innerHTML = `
       <button type="button" class="detail-close" data-close-detail aria-label="Chiudi"></button>
-      <img src="/bustacraft/img/${id}.jpg?v=20261218" alt="${p.name}">
+      <img src="/bustacraft/img/${id}.jpg?v=20261218b" alt="${p.name}">
       <div>
         <p class="sticker">${p.kind.toUpperCase()}</p>
         <h3 class="chrome">${p.name.replace("BustaCraft ", "").toUpperCase()}</h3>

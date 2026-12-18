@@ -49,6 +49,8 @@
     kickbuster: ["KICKBUSTER", "KICK PUMP · DUCKER", "#ff5a3c", "#ffb02e", "#3ef0ff"],
     uayyay: ["UAYYAY", "TALKING BASS FILTER", "#34e4ff", "#a5ff28", "#b68cff"],
     deruin: ["DERUIN", "DECLIP · DECLICK · DEPLOSIVE · DEBLEED", "#ff6b81", "#f4a269", "#34e4ff"],
+    reconstructor: ["RECONSTRUCTOR", "REBUILDS BREAKS AND HOLES", "#34e4ff", "#f4a269", "#b68cff"],
+    restoration: ["RESTORATION", "AUDIO RESTORATION BUNDLE", "#ff6b81", "#34e4ff", "#4fd8ff"],
     total: ["TOTAL", "EVERY BUSTACRAFT PLUGIN", "#a5ff28", "#55d5ff", "#ff6bd6"]
   };
   const id = new URLSearchParams(location.search).get("p") || "forge";
@@ -58,11 +60,12 @@
   const stars = document.getElementById("stars");
   let seed = id.length * 977; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 160; i++) { const s = document.createElement("i"); s.style.left = rnd() * 1200 + "px"; s.style.top = rnd() * 650 + "px"; s.style.opacity = .2 + rnd() * .7; stars.appendChild(s); }
-  const shots = id === "total" ? ["forge", "voiceless", "verbero", "box"] : [id];
-  if (id === "total") stage.classList.add("bundle");
+  const shots = id === "total" ? ["forge", "voiceless", "verbero", "box"] : id === "restoration" ? ["deruin", "unecho", "reconstructor"] : [id];
+  if (id === "total" || id === "restoration") stage.classList.add("bundle");
   shots.forEach((p, i) => {
     for (const cls of ["shot", "reflection"]) {
       const img = document.createElement("img"); img.className = cls; img.src = `../img/${p}.jpg`;
+      if (id === "restoration") { const dx = [-250, 250, 0][i], dy = [-40, -40, 250][i]; img.style.marginLeft = dx + "px"; img.style.marginTop = dy + "px"; img.style.zIndex = cls === "shot" ? [4, 3, 10][i] : 1; if (cls === "reflection" && i < 2) img.style.display = "none"; }
       if (id === "total") { const dx = [-260, 260, -230, 240][i], dy = [-30, -10, 230, 250][i]; img.style.marginLeft = dx + "px"; img.style.marginTop = dy + "px"; img.style.zIndex = 4 - i; }
       stage.appendChild(img);
     }
