@@ -363,3 +363,7 @@ html[data-season="xmas"] .xmas-only { display: block; }
 .cart .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .8rem; line-height: 1.4; color: var(--text); cursor: pointer; margin: 4px 0 2px; }
 .cart .consent input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: #a5ff28; }
 .cart .sale-note { margin: 0; } .cart .sale-note a { color: var(--cyan); }
+
+/* "4 plug-in in 1!": small red note on the plugins that hold several tools */
+.multi { display: inline-block; margin: 2px 0 4px; font: 800 .72rem Inter, sans-serif; color: var(--red); letter-spacing: .02em; text-shadow: 0 0 10px rgba(255, 77, 94, .45); }
+.detail .multi { font-size: .9rem; margin: 0 0 8px; }

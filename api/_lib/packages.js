@@ -174,6 +174,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "deruin-mac-arm64",
+  "product": "deruin",
+  "name": "BustaCraft - DeRuin",
+  "platform": "mac-arm64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 34069257,
+  "sha256": "48ada23610a4de983412eeaf33f6e20ed114b8e48fcbec804ca98ce35bf1b7b6",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-deruin-mac-arm64.zip"
+  ]
+ },
+ {
   "id": "uayyay-mac-arm64",
   "product": "uayyay",
   "name": "BustaCraft - UaYYaY",
@@ -459,6 +478,25 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "deruin-mac-x64",
+  "product": "deruin",
+  "name": "BustaCraft - DeRuin",
+  "platform": "mac-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 35058481,
+  "sha256": "1df2f5294acec5c36651d2c296ed2c3b20a91c5002bf43a8466871933191e134",
+  "formats": [
+   "AU",
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-deruin-mac-x64.zip"
+  ]
+ },
+ {
   "id": "uayyay-mac-x64",
   "product": "uayyay",
   "name": "BustaCraft - UaYYaY",
@@ -735,6 +773,24 @@ export const PACKAGES = [
   ]
  },
  {
+  "id": "deruin-win-x64",
+  "product": "deruin",
+  "name": "BustaCraft - DeRuin",
+  "platform": "win-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 23902395,
+  "sha256": "061c5025ec73b9915445ec2fd305b193675f3518fd7646b60082351ff71b7993",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-deruin-win-x64.zip"
+  ]
+ },
+ {
   "id": "uayyay-win-x64",
   "product": "uayyay",
   "name": "BustaCraft - UaYYaY",
@@ -1002,6 +1058,24 @@ export const PACKAGES = [
   "requiresSeparateRuntime": false,
   "assets": [
    "bustacraft-2026.12.10-kickbuster-linux-x64.zip"
+  ]
+ },
+ {
+  "id": "deruin-linux-x64",
+  "product": "deruin",
+  "name": "BustaCraft - DeRuin",
+  "platform": "linux-x64",
+  "kind": "plugin",
+  "version": "2026.12.18",
+  "size": 24109131,
+  "sha256": "70ac255d34d22c912f544c8cecf026a60e207685076389ebcad51f7936591b10",
+  "formats": [
+   "Standalone",
+   "VST3"
+  ],
+  "requiresSeparateRuntime": false,
+  "assets": [
+   "bustacraft-2026.12.18-deruin-linux-x64.zip"
   ]
  },
  {

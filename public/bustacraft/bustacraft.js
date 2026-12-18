@@ -20,9 +20,13 @@
     bustop: ["Il tape stop e la ripartenza del nastro, a tempo con la DAW.", ["Tempo di frenata e di ripartenza", "Curva prima/lineare/dopo", "Total Control sulla velocità"]],
     tremulo: ["Il “fan-plugin” che stavi cercando, sarà come parlarci davanti e giocare con la velocità.<span class=\"en\" lang=\"en\">The “fan-plugin” you were looking for: like talking in front of a fan and playing with its speed.</span>", ["Forme d'onda, sync e Hz", "Groove, feel e accent a step", "Smooth, vintage e dinamica"]],
     kickbuster: ["Il pompaggio della cassa senza sidechain: la grancassa batte a tempo e la morsa schiaccia il volume come vuoi tu.<span class=\"en\" lang=\"en\">Kick pumping with no sidechain: the drum hits in time and the vise squeezes the volume the way you want.</span>", ["16 curve pronte, da ridisegnare con i nodi sullo schermo (aggiungi, sposta, piega)", "Due viste: animazione della cassa oppure schermo grande con onda e curva", "A tempo con la DAW o innescato dal sidechain", "Attacco, lunghezza, offset e banda solo sui bassi"]],
-    uayyay: ["Il basso che parla: un solo pallino su uno schermo e il suono dice “uay” e “yay”.<span class=\"en\" lang=\"en\">The bass that talks: one dot on one screen and the sound says “uay” and “yay”.</span>", ["Una sola automazione (UaYYaY): “uay” nella metà bassa, “yay” nella metà alta", "Pallino X/Y: vocale e apertura della bocca", "Sette effetti in catena: grani, filtro armonico, vocale, accordo, dinamica a 3 bande, armoniche, drive", "Vista Avanzate: tutti gli effetti affiancati, con quello che fanno in tempo reale"]]
+    uayyay: ["Il basso che parla: un solo pallino su uno schermo e il suono dice “uay” e “yay”.<span class=\"en\" lang=\"en\">The bass that talks: one dot on one screen and the sound says “uay” and “yay”.</span>", ["Una sola automazione (UaYYaY): “uay” nella metà bassa, “yay” nella metà alta", "Pallino X/Y: vocale e apertura della bocca", "Sette effetti in catena: grani, filtro armonico, vocale, accordo, dinamica a 3 bande, armoniche, drive", "Vista Avanzate: tutti gli effetti affiancati, con quello che fanno in tempo reale"]],
+    deruin: ["Ripara le registrazioni rovinate: quattro strumenti di restauro in un plugin solo, ognuno si accende solo quando serve.<span class=\"en\" lang=\"en\">Repairs ruined recordings: four restoration tools in one plugin, each switched on only when you need it.</span>", ["DeDistortion: ricostruisce i picchi tagliati dal clipping", "Declick: toglie click, schiocchi di bocca e crepitii", "Deplosive: toglie i colpi d'aria di P e B senza svuotare la voce", "Debleed: toglie il suono rientrato nel microfono, preciso con il sidechain", "I moduli spenti non usano né CPU né memoria"]],
   };
 
+  // Plugins that are several plugins in one: a small red note on the card and in the panel.
+  const MULTI = { deruin: "4 plug-in in 1!", unecho: "2 plug-in in 1!" };
+  const multiHtml = (id) => MULTI[id] ? `<span class="multi">${MULTI[id]}</span>` : "";
   let catalog = [];
   const money = (cents) => (cents / 100).toFixed(2).replace(".", ",") + " €";
   const priceHtml = (p) => p.price < p.was
@@ -76,8 +80,8 @@
     if (order === "upd") shown.sort((a, b) => String(b.p.updated || "").localeCompare(String(a.p.updated || "")) || b.i - a.i);
     $("#plugin-grid").innerHTML = shown.map(({ p }) => `
       <button class="card" type="button" data-open="${p.id}">
-        <img src="/bustacraft/covers/${p.id}.jpg?v=20261215" alt="${p.name}" loading="lazy">
-        <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3><div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
+        <img src="/bustacraft/covers/${p.id}.jpg?v=20261218" alt="${p.name}" loading="lazy">
+        <div class="meta"><h3>${p.name.replace("BustaCraft ", "")}</h3>${multiHtml(p.id)}<div class="kind">${p.kind}</div><div class="price">${priceHtml(p)}</div></div>
       </button>`).join("");
   }
   function closeDetail() { document.querySelector(".detail")?.remove(); document.querySelectorAll(".card.open").forEach((c) => c.classList.remove("open")); }
@@ -92,10 +96,11 @@
     panel.className = "detail";
     panel.innerHTML = `
       <button type="button" class="detail-close" data-close-detail aria-label="Chiudi"></button>
-      <img src="/bustacraft/img/${id}.jpg?v=20261215" alt="${p.name}">
+      <img src="/bustacraft/img/${id}.jpg?v=20261218" alt="${p.name}">
       <div>
         <p class="sticker">${p.kind.toUpperCase()}</p>
         <h3 class="chrome">${p.name.replace("BustaCraft ", "").toUpperCase()}</h3>
+        ${multiHtml(id)}
         <p>${text}</p><ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul>
         <div class="price">${priceHtml(p)}</div>
         <div class="buy-row"><button class="key lime" type="button" data-add="${id}"><span class="ico-cart" aria-hidden="true"></span>Aggiungi al carrello</button><button class="key" type="button" data-buy="${id}">Acquista ora</button></div>
